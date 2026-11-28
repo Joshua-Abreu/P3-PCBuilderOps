@@ -316,6 +316,8 @@ Peticiones 154 a 161 de `src/API/API.http`. Los criterios están en [`docs/crite
 
 Cada orden de ensamble guarda la lista de sus cambios de estado. El cliente la ve en el detalle de su orden (`GET /api/ordenes/{id}`, campo `historial`) y alimenta el reporte de tiempo de ensamble.
 
+El detalle y las listas de órdenes (`/api/ordenes/mias`, `/api/taller/ordenes`) traen también el nombre del cliente y del técnico junto a sus identificadores: `clienteNombre` y `tecnicoNombre`, que es `null` hasta que el Administrador inicia el armado.
+
 ```json
 "historial": [
   { "estadoAnterior": null, "estadoNuevo": "Cotizada", "fechaUtc": "2026-11-28T03:31:18.2269317Z" },

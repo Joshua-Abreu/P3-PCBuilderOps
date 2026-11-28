@@ -451,7 +451,7 @@ Content-Type: application/json
 
 ###
 
-### 43. FN-05: el cliente ve su orden
+### 43. FN-05: el cliente ve su orden (con clienteNombre, y tecnicoNombre null hasta iniciar el armado)
 GET {{API_HostAddress}}/api/ordenes/{{orden.response.body.id}}
 Authorization: Bearer {{loginCliente.response.body.token}}
 
