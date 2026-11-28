@@ -11,6 +11,8 @@ export interface ValorSesion {
   terminarSesionConAviso: (aviso: string) => void
 }
 
+export const CLAVE_USUARIO = ['sesion', 'usuario']
+
 export const ContextoSesion = createContext<ValorSesion | null>(null)
 
 export function useSesion(): ValorSesion {

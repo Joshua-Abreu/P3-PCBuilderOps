@@ -12,9 +12,7 @@ import {
   guardarToken,
   leerToken,
 } from './almacenToken'
-import { ContextoSesion, type ValorSesion } from './contexto'
-
-const CLAVE_USUARIO = ['sesion', 'usuario']
+import { CLAVE_USUARIO, ContextoSesion, type ValorSesion } from './contexto'
 
 // RF-CA-03, RF-CA-07, RF-CA-12, RF-CA-18
 export function ProveedorSesion({ children }: { children: ReactNode }) {

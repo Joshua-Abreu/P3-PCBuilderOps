@@ -15,6 +15,8 @@ const enlaces: Enlace[] = [
   { ruta: '/admin/catalogo', texto: 'Administrar catálogo', requisito: 'administrador' },
   { ruta: '/armar', texto: 'Armar mi PC', soloVisitantesOClientes: true },
   { ruta: '/mis-ordenes', texto: 'Mis órdenes', requisito: 'cliente' },
+  { ruta: '/solicitudes', texto: 'Mis solicitudes', requisito: 'cliente' },
+  { ruta: '/documentos', texto: 'Documentos', requisito: 'sesion' },
   { ruta: '/taller', texto: 'Taller', requisito: 'taller' },
   { ruta: '/admin', texto: 'Administración', requisito: 'administrador', exacta: true },
 ]

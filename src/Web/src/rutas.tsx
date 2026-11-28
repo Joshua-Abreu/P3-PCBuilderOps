@@ -3,6 +3,10 @@ import { Plantilla } from './componentes/Plantilla'
 import { Activar } from './paginas/Activar'
 import { AdministrarCatalogo } from './paginas/AdministrarCatalogo'
 import { Armar } from './paginas/Armar'
+import { DetalleOrden } from './paginas/DetalleOrden'
+import { Documentos } from './paginas/Documentos'
+import { MisOrdenes } from './paginas/MisOrdenes'
+import { Solicitudes } from './paginas/Solicitudes'
 import { Catalogo } from './paginas/Catalogo'
 import { Cuenta } from './paginas/Cuenta'
 import { Inicio } from './paginas/Inicio'
@@ -38,13 +42,16 @@ export const enrutador = createBrowserRouter([
         children: [
           { path: 'cuenta', element: <Cuenta /> },
           { path: 'catalogo', element: <Catalogo /> },
+          { path: 'documentos', element: <Documentos /> },
         ],
       },
       {
         element: <RutaProtegida requisito="cliente" />,
         children: [
           { path: 'armar', element: <Armar /> },
-          { path: 'mis-ordenes', element: <Proximamente titulo="Mis órdenes" fase={5} /> },
+          { path: 'mis-ordenes', element: <MisOrdenes /> },
+          { path: 'mis-ordenes/:id', element: <DetalleOrden /> },
+          { path: 'solicitudes', element: <Solicitudes /> },
         ],
       },
       {

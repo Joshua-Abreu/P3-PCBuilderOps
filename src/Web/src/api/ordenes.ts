@@ -22,14 +22,61 @@ export interface DetalleOrden {
   precioUnitario: number
 }
 
-export interface OrdenDetalle {
+export interface PruebaOrden {
+  id: string
+  tipoSoftwarePrueba: string
+  temperaturaMaximaCpu: number
+  temperaturaMaximaGpu: number
+  puntajeBenchmark: number
+  esAprobada: boolean
+  fechaEjecucionUtc: string
+}
+
+export interface EntradaHistorialOrden {
+  estadoAnterior: string | null
+  estadoNuevo: string
+  fechaUtc: string
+}
+
+export interface OrdenResumen {
   id: string
   codigoSeguimiento: string
+  clienteUsuarioId: string
+  clienteNombre: string
+  tecnicoAsignadoId: string | null
+  tecnicoNombre: string | null
   estado: string
   costoTotal: number
   fechaCreacionUtc: string
-  detalles: DetalleOrden[]
 }
+
+export interface OrdenDetalle extends OrdenResumen {
+  detalles: DetalleOrden[]
+  pruebas: PruebaOrden[]
+  historial: EntradaHistorialOrden[]
+}
+
+export interface CostoConvertido {
+  ordenId: string
+  codigoSeguimiento: string
+  monedaOrigen: string
+  costoOriginal: number
+  monedaDestino: string
+  tasa: number
+  costoEnMonedaDestino: number
+  tasaActualizadaUtc: string
+  fuente: string
+}
+
+// FN-05
+export const listarMisOrdenes = () => pedir<OrdenResumen[]>('/ordenes/mias')
+
+// FN-05, RF-NEG-06
+export const obtenerMiOrden = (id: string) => pedir<OrdenDetalle>(`/ordenes/${id}`)
+
+// FN-01
+export const convertirCosto = (id: string, moneda: string) =>
+  pedir<CostoConvertido>(`/ordenes/${id}/costo?moneda=${encodeURIComponent(moneda)}`)
 
 // FN-01
 export const validarArmado = (componentes: LineaCotizacion[], senal?: AbortSignal) =>
