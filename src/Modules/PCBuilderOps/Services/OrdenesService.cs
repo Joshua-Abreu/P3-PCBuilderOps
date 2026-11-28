@@ -1,4 +1,5 @@
 using Core.Auditoria.Services;
+using Core.Auth.Domain;
 using Core.Auth.Exceptions;
 using Core.Data;
 using Core.Notifications.Services;
@@ -50,7 +51,7 @@ public class OrdenesService : IOrdenesService
         _dbContext.OrdenesEnsamble.Add(orden);
         await _dbContext.SaveChangesAsync(ct);
 
-        return ADetalle(orden);
+        return await ADetalleAsync(orden, ct);
     }
 
     // FN-01
@@ -90,7 +91,7 @@ public class OrdenesService : IOrdenesService
             aviso: null,
             ct);
 
-        return ADetalle(orden);
+        return await ADetalleAsync(orden, ct);
     }
 
     // FN-04
@@ -112,7 +113,7 @@ public class OrdenesService : IOrdenesService
                 $"La orden {o.CodigoSeguimiento} pasó al estado {o.Estado}: el armado terminó y el equipo está en pruebas de estrés y benchmarking."),
             ct);
 
-        return ADetalle(orden);
+        return await ADetalleAsync(orden, ct);
     }
 
     // FN-03, RF-GP-05
@@ -132,7 +133,7 @@ public class OrdenesService : IOrdenesService
 
         await _dbContext.SaveChangesAsync(ct);
 
-        return ADetalle(orden);
+        return await ADetalleAsync(orden, ct);
     }
 
     // FN-04
@@ -154,7 +155,7 @@ public class OrdenesService : IOrdenesService
                 $"La orden {o.CodigoSeguimiento} pasó al estado {o.Estado}: el equipo aprobó sus pruebas y quedó entregado."),
             ct);
 
-        return ADetalle(orden);
+        return await ADetalleAsync(orden, ct);
     }
 
     // FN-05
@@ -166,7 +167,7 @@ public class OrdenesService : IOrdenesService
             .OrderByDescending(o => o.FechaCreacionUtc)
             .ToListAsync(ct);
 
-        return ordenes.Select(AResumen).ToList();
+        return await AResumenesAsync(ordenes, ct);
     }
 
     // FN-05, RF-NEG-06
@@ -177,7 +178,7 @@ public class OrdenesService : IOrdenesService
         if (orden.ClienteUsuarioId != clienteId)
             throw new OrdenNoEncontradaException();
 
-        return ADetalle(orden);
+        return await ADetalleAsync(orden, ct);
     }
 
     // RF-GP-05
@@ -190,7 +191,7 @@ public class OrdenesService : IOrdenesService
             .OrderByDescending(o => o.FechaCreacionUtc)
             .ToListAsync(ct);
 
-        return ordenes.Select(AResumen).ToList();
+        return await AResumenesAsync(ordenes, ct);
     }
 
     // RF-AUD-01, RF-NOT-03, CA-HIS-01 a CA-HIS-04
@@ -283,20 +284,53 @@ public class OrdenesService : IOrdenesService
             .FirstOrDefaultAsync(o => o.Id == ordenId, ct)
             ?? throw new OrdenNoEncontradaException();
 
-    private static OrdenResumen AResumen(OrdenEnsamble o) => new(
+    // FN-05
+    private async Task<IReadOnlyDictionary<Guid, string>> NombresAsync(IEnumerable<OrdenEnsamble> ordenes, CancellationToken ct)
+    {
+        var ids = ordenes
+            .SelectMany(o => new[] { o.ClienteUsuarioId, o.TecnicoAsignadoId ?? o.ClienteUsuarioId })
+            .Distinct()
+            .ToList();
+
+        if (ids.Count == 0)
+            return new Dictionary<Guid, string>();
+
+        return await _dbContext.Set<Usuario>()
+            .AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.Nombre, ct);
+    }
+
+    private static string? Nombre(IReadOnlyDictionary<Guid, string> nombres, Guid? usuarioId) =>
+        usuarioId is { } id ? nombres.GetValueOrDefault(id) : null;
+
+    private async Task<IReadOnlyList<OrdenResumen>> AResumenesAsync(IReadOnlyList<OrdenEnsamble> ordenes, CancellationToken ct)
+    {
+        var nombres = await NombresAsync(ordenes, ct);
+        return ordenes.Select(o => AResumen(o, nombres)).ToList();
+    }
+
+    private async Task<OrdenDetalle> ADetalleAsync(OrdenEnsamble orden, CancellationToken ct) =>
+        ADetalle(orden, await NombresAsync([orden], ct));
+
+    private static OrdenResumen AResumen(OrdenEnsamble o, IReadOnlyDictionary<Guid, string> nombres) => new(
         o.Id,
         o.CodigoSeguimiento,
         o.ClienteUsuarioId,
+        Nombre(nombres, o.ClienteUsuarioId) ?? string.Empty,
         o.TecnicoAsignadoId,
+        Nombre(nombres, o.TecnicoAsignadoId),
         o.Estado.ToString(),
         o.CostoTotal,
         o.FechaCreacionUtc);
 
-    private static OrdenDetalle ADetalle(OrdenEnsamble o) => new(
+    private static OrdenDetalle ADetalle(OrdenEnsamble o, IReadOnlyDictionary<Guid, string> nombres) => new(
         o.Id,
         o.CodigoSeguimiento,
         o.ClienteUsuarioId,
+        Nombre(nombres, o.ClienteUsuarioId) ?? string.Empty,
         o.TecnicoAsignadoId,
+        Nombre(nombres, o.TecnicoAsignadoId),
         o.Estado.ToString(),
         o.CostoTotal,
         o.FechaCreacionUtc,

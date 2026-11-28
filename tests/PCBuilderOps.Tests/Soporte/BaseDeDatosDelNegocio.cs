@@ -75,12 +75,12 @@ public sealed class BaseDeDatosDelNegocio : IDisposable
     public CatalogoService NuevoServicioCatalogo(IAlmacenamientoArchivos almacenamiento) =>
         new(NuevoContextoNegocio(), almacenamiento);
 
-    public Guid CrearUsuario(RolUsuario rol)
+    public Guid CrearUsuario(RolUsuario rol, string nombre = "Usuario de prueba")
     {
         var usuario = new Usuario
         {
             Id = Guid.NewGuid(),
-            Nombre = "Usuario de prueba",
+            Nombre = nombre,
             Correo = $"{Guid.NewGuid():N}@prueba.com",
             PasswordHash = "hash",
             Rol = rol,
@@ -95,9 +95,9 @@ public sealed class BaseDeDatosDelNegocio : IDisposable
         return usuario.Id;
     }
 
-    public async Task<Guid> CrearTecnicoConPermisoAsync(Guid administradorId)
+    public async Task<Guid> CrearTecnicoConPermisoAsync(Guid administradorId, string nombre = "Usuario de prueba")
     {
-        var tecnicoId = CrearUsuario(RolUsuario.Estandar);
+        var tecnicoId = CrearUsuario(RolUsuario.Estandar, nombre);
         var solicitud = await NuevaGestionPermisos().CrearAsync(tecnicoId, Core.Permisos.Domain.TipoPermiso.OperarTaller);
 
         await NuevaGestionPermisos().AprobarAsync(solicitud.Id, administradorId);

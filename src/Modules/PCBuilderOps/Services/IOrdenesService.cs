@@ -33,11 +33,14 @@ public record DatosPrueba(
     int PuntajeBenchmark,
     bool EsAprobada);
 
+// FN-05
 public record OrdenResumen(
     Guid Id,
     string CodigoSeguimiento,
     Guid ClienteUsuarioId,
+    string ClienteNombre,
     Guid? TecnicoAsignadoId,
+    string? TecnicoNombre,
     string Estado,
     decimal CostoTotal,
     DateTime FechaCreacionUtc);
@@ -53,11 +56,14 @@ public record PruebaOrden(
     bool EsAprobada,
     DateTime FechaEjecucionUtc);
 
+// FN-05
 public record OrdenDetalle(
     Guid Id,
     string CodigoSeguimiento,
     Guid ClienteUsuarioId,
+    string ClienteNombre,
     Guid? TecnicoAsignadoId,
+    string? TecnicoNombre,
     string Estado,
     decimal CostoTotal,
     DateTime FechaCreacionUtc,
