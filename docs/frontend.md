@@ -5,7 +5,7 @@
 | Tipo de trabajo | Extra, no calificado por ninguna rúbrica. Las entregas del curso tienen prioridad. |
 | Carpeta | `src/Web` (proyecto de Node, fuera de `P3-PCBuilderOps.slnx`) |
 | Ramas | Una por fase: `feature/web-...`; los cambios del backend que pida el frontend van en su propia rama `feature/...`. |
-| Estado | ⏳ Fases 1 a 4, diseño visual y administración del catálogo con fotos hechos; sigue la fase 5 |
+| Estado | ⏳ Fases 1 a 5, diseño visual y administración del catálogo con fotos hechos; sigue la fase 6 |
 | Diseño visual | `docs/diseno/README.md` (colores, letras y reglas, a partir de Google Stitch) |
 
 > *Un cliente arma su computadora en el navegador viendo en vivo si las piezas son compatibles, la cotiza y sigue su orden hasta la entrega; el técnico y el Administrador operan el taller desde la misma aplicación.*
@@ -168,6 +168,6 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 - [x] Administración del catálogo en la API (B9)
 - [x] Pantalla de administración del catálogo (`/admin/catalogo`) y fotos en las tarjetas
 - [x] Fase 4: armador de PC (con B2)
-- [ ] Fase 5: pantallas del cliente (con B7)
+- [x] Fase 5: pantallas del cliente (con B7): `/mis-ordenes`, `/mis-ordenes/:id`, `/documentos` y `/solicitudes`
 - [ ] Fase 6: taller y Administrador (con B5 y B6)
 - [ ] Fase 7: Docker, README y verificación desde un clon limpio
