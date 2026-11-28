@@ -5,7 +5,7 @@
 | Tipo de trabajo | Extra, no calificado por ninguna rúbrica. Las entregas del curso tienen prioridad. |
 | Carpeta | `src/Web` (proyecto de Node, fuera de `P3-PCBuilderOps.slnx`) |
 | Ramas | Una por fase: `feature/web-...`; los cambios del backend que pida el frontend van en su propia rama `feature/...`. |
-| Estado | ⏳ Fases 1 a 3, diseño visual y administración del catálogo con fotos hechos; sigue la fase 4 |
+| Estado | ⏳ Fases 1 a 4, diseño visual y administración del catálogo con fotos hechos; sigue la fase 5 |
 | Diseño visual | `docs/diseno/README.md` (colores, letras y reglas, a partir de Google Stitch) |
 
 > *Un cliente arma su computadora en el navegador viendo en vivo si las piezas son compatibles, la cotiza y sigue su orden hasta la entrega; el técnico y el Administrador operan el taller desde la misma aplicación.*
@@ -103,9 +103,15 @@ El Administrador no cotiza (la API responde `403` a `POST /api/ordenes`), por es
 3. **RAM, GPU y almacenamiento.** Opcionales, con cantidad. La RAM del tipo de memoria de la placa aparece primero y la otra deshabilitada con el motivo; la cantidad de módulos no pasa de las ranuras de la placa (**cambio B8**).
 4. **Fuente de poder.** Se muestra el consumo total y se marcan las fuentes que no alcanzan.
 5. **Resumen.** Lista de piezas, consumo frente a potencia, total en USD y la conversión opcional a otra moneda tras cotizar.
-6. **Cotizar.** `POST /api/ordenes` crea la orden `Cotizada` y lleva a su detalle.
+6. **Cotizar.** `POST /api/ordenes` crea la orden `Cotizada`. Mientras no exista el detalle de la orden (fase 5), la pantalla muestra la confirmación con el código, las piezas y el total, y lleva a «Mis órdenes».
 
-Durante todo el armado se muestran en vivo el consumo, la potencia y el total. Cada cambio pide a la API que valide el armado (**cambio B2**), así que la regla de compatibilidad vive solo en `VerificadorCompatibilidad`: el filtrado del paso 2 y las marcas del paso 4 son ayudas visuales, y la respuesta del servidor es la que decide. La falta de existencias se informa al iniciar el armado (`409`), como hoy.
+Durante todo el armado se muestran en vivo el consumo, la potencia y el total. Cada cambio pide a la API que valide el armado (**cambio B2**), así que la regla de compatibilidad vive solo en `VerificadorCompatibilidad`: el filtrado del paso 2 y las marcas del paso 4 son ayudas visuales, y la respuesta del servidor es la que decide. La falta de existencias se informa al iniciar el armado (`409`), como hoy; el armador solo avisa que una pieza está agotada.
+
+Cómo quedó (`src/Web/src/paginas/Armar.tsx` y `src/Web/src/armador/`):
+- Los cinco pasos se ven arriba y se puede saltar a cualquiera; el resumen va al lado en pantallas anchas y debajo en las demás.
+- Cambiar a una CPU de otro socket quita la placa elegida, y elegir una placa quita la memoria de otro tipo. Lo bloqueado se muestra con su motivo.
+- Cada cambio pide `POST /api/componentes/validar` y cancela la revisión anterior si todavía no terminó. «Cotizar» solo se habilita cuando la respuesta vigente dice `esCompatible`; los problemas y la advertencia de margen se muestran tal como los escribe la API.
+- La lógica de selección vive en `armador/armado.ts`, con sus pruebas.
 
 ## 8. Cambios necesarios en el backend
 
@@ -161,7 +167,7 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 - [x] Ilustración por categoría en las tarjetas del catálogo (las fotos reales llegan con la administración del catálogo)
 - [x] Administración del catálogo en la API (B9)
 - [x] Pantalla de administración del catálogo (`/admin/catalogo`) y fotos en las tarjetas
-- [ ] Fase 4: armador de PC (con B2)
+- [x] Fase 4: armador de PC (con B2)
 - [ ] Fase 5: pantallas del cliente (con B7)
 - [ ] Fase 6: taller y Administrador (con B5 y B6)
 - [ ] Fase 7: Docker, README y verificación desde un clon limpio

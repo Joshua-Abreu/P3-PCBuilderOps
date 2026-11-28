@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { Plantilla } from './componentes/Plantilla'
 import { Activar } from './paginas/Activar'
 import { AdministrarCatalogo } from './paginas/AdministrarCatalogo'
+import { Armar } from './paginas/Armar'
 import { Catalogo } from './paginas/Catalogo'
 import { Cuenta } from './paginas/Cuenta'
 import { Inicio } from './paginas/Inicio'
@@ -42,7 +43,7 @@ export const enrutador = createBrowserRouter([
       {
         element: <RutaProtegida requisito="cliente" />,
         children: [
-          { path: 'armar', element: <Proximamente titulo="Armar mi PC" fase={4} /> },
+          { path: 'armar', element: <Armar /> },
           { path: 'mis-ordenes', element: <Proximamente titulo="Mis órdenes" fase={5} /> },
         ],
       },
