@@ -102,35 +102,35 @@ public class UsuarioAdminService : IUsuarioAdminService
             IntentosFallidos = 0
         };
 
-        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        _dbContext.Usuarios.Add(usuario);
 
+        if (!activarInmediatamente)
+        {
+            var tokenActivacion = new TokenActivacion
+            {
+                Id = Guid.NewGuid(),
+                UsuarioId = usuario.Id,
+                Token = Guid.NewGuid().ToString("N"),
+                ExpiracionUtc = DateTime.UtcNow.AddHours(24),
+                FueUsado = false
+            };
+
+            var enlaceActivacion = UrlBaseAplicacion.EnlaceActivacion(_configuration, tokenActivacion.Token);
+            _dbContext.TokensActivacion.Add(tokenActivacion);
+            _encolador.Encolar(correo, "Activa tu cuenta", $"Haz clic en el siguiente enlace para activar tu cuenta: {enlaceActivacion}");
+        }
+
+        // Hallazgo 2 (Asignación 3), RF-CA-01
         try
         {
-            _dbContext.Usuarios.Add(usuario);
-
-            if (!activarInmediatamente)
-            {
-                var tokenActivacion = new TokenActivacion
-                {
-                    Id = Guid.NewGuid(),
-                    UsuarioId = usuario.Id,
-                    Token = Guid.NewGuid().ToString("N"),
-                    ExpiracionUtc = DateTime.UtcNow.AddHours(24),
-                    FueUsado = false
-                };
-
-                var enlaceActivacion = UrlBaseAplicacion.EnlaceActivacion(_configuration, tokenActivacion.Token);
-                _dbContext.TokensActivacion.Add(tokenActivacion);
-                _encolador.Encolar(correo, "Activa tu cuenta", $"Haz clic en el siguiente enlace para activar tu cuenta: {enlaceActivacion}");
-            }
-
             await _dbContext.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
         }
-        catch
+        catch (DbUpdateException)
         {
-            await transaction.RollbackAsync(ct);
-            throw;
+            if (!await _dbContext.Usuarios.AsNoTracking().AnyAsync(u => u.Correo == correo, ct))
+                throw;
+
+            throw new ReglaNegocioException("El correo ya está registrado.");
         }
 
         return new UsuarioDetalle(usuario.Id, usuario.Nombre, usuario.Correo, usuario.Rol.ToString(), usuario.EstaActivo, usuario.FechaCreacionUtc, usuario.DebeCambiarPassword);

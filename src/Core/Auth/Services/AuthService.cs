@@ -71,21 +71,22 @@ public class AuthService : IAuthService
         };
 
         var enlaceActivacion = UrlBaseAplicacion.EnlaceActivacion(_configuration, tokenActivacion.Token);
-        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
 
+        _dbContext.Usuarios.Add(usuario);
+        _dbContext.TokensActivacion.Add(tokenActivacion);
+        _encolador.Encolar(correo, "Activa tu cuenta", $"Haz clic en el siguiente enlace para activar tu cuenta: {enlaceActivacion}");
+
+        // Hallazgo 2 (Asignación 3), RF-CA-01
         try
         {
-            _dbContext.Usuarios.Add(usuario);
-            _dbContext.TokensActivacion.Add(tokenActivacion);
-            _encolador.Encolar(correo, "Activa tu cuenta", $"Haz clic en el siguiente enlace para activar tu cuenta: {enlaceActivacion}");
-
             await _dbContext.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
         }
-        catch
+        catch (DbUpdateException)
         {
-            await transaction.RollbackAsync(ct);
-            throw;
+            if (!await _dbContext.Usuarios.AsNoTracking().AnyAsync(u => u.Correo == correo, ct))
+                throw;
+
+            throw new AutenticacionException("El correo ya está registrado.");
         }
     }
 
