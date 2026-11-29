@@ -18,6 +18,7 @@ const enlaces: Enlace[] = [
   { ruta: '/solicitudes', texto: 'Mis solicitudes', requisito: 'cliente' },
   { ruta: '/documentos', texto: 'Documentos', requisito: 'sesion' },
   { ruta: '/taller', texto: 'Taller', requisito: 'taller' },
+  { ruta: '/admin/asignar', texto: 'Asignar técnicos', requisito: 'administrador' },
   { ruta: '/admin', texto: 'Administración', requisito: 'administrador', exacta: true },
 ]
 
