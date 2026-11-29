@@ -209,6 +209,16 @@ public class GestionPermisosService : IGestionPermisosService, IVerificadorPermi
             .OrderBy(p => p)
             .ToListAsync(ct);
 
+    // RF-GP-05, FN-02
+    public async Task<IReadOnlyList<TitularPermiso>> ListarTitularesAsync(TipoPermiso permiso, CancellationToken ct = default) =>
+        await (
+                from otorgado in _dbContext.PermisosUsuario.AsNoTracking()
+                join usuario in _dbContext.Usuarios.AsNoTracking() on otorgado.UsuarioId equals usuario.Id
+                where otorgado.Permiso == permiso && usuario.EstaActivo
+                orderby usuario.Nombre, usuario.Correo
+                select new TitularPermiso(usuario.Id, usuario.Nombre, usuario.Correo, otorgado.FechaOtorgadoUtc))
+            .ToListAsync(ct);
+
     private async Task<SolicitudPermiso> ObtenerAsync(Guid solicitudId, CancellationToken ct) =>
         await _dbContext.SolicitudesPermiso.FirstOrDefaultAsync(s => s.Id == solicitudId, ct)
             ?? throw new SolicitudNoEncontradaException();

@@ -1502,3 +1502,38 @@ Authorization: Bearer {{loginAdminPermisos.response.body.token}}
 GET {{API_HostAddress}}/api/reportes/tiempo-ensamble?desde={{reporteDesde}}&hasta={{reporteHasta}}
 
 ###
+
+# ==========================================================================================
+# Taller: detalle de una orden (B5) y lista de técnicos (B6)
+# Requiere las peticiones 39 a 62 (la orden de la 39 y el técnico con OperarTaller).
+# ==========================================================================================
+
+### 162. B5, FN-03: el técnico ve el detalle de una orden ajena (esperar 200 con piezas, pruebas, historial y nombres)
+GET {{API_HostAddress}}/api/taller/ordenes/{{orden.response.body.id}}
+Authorization: Bearer {{loginTecnico.response.body.token}}
+
+###
+
+### 163. B5, RF-GP-05: el cliente sin OperarTaller no entra por el taller (esperar 403)
+GET {{API_HostAddress}}/api/taller/ordenes/{{orden.response.body.id}}
+Authorization: Bearer {{loginCliente.response.body.token}}
+
+###
+
+### 164. B5: una orden que no existe (esperar 404)
+GET {{API_HostAddress}}/api/taller/ordenes/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{loginAdminPermisos.response.body.token}}
+
+###
+
+### 165. B6, FN-02: técnicos activos con OperarTaller, por nombre (esperar 200)
+GET {{API_HostAddress}}/api/taller/tecnicos
+Authorization: Bearer {{loginAdminPermisos.response.body.token}}
+
+###
+
+### 166. B6, RD-06: un Estándar no ve la lista de técnicos (esperar 403)
+GET {{API_HostAddress}}/api/taller/tecnicos
+Authorization: Bearer {{loginTecnico.response.body.token}}
+
+###

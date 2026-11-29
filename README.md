@@ -318,6 +318,13 @@ Cada orden de ensamble guarda la lista de sus cambios de estado. El cliente la v
 
 El detalle y las listas de órdenes (`/api/ordenes/mias`, `/api/taller/ordenes`) traen también el nombre del cliente y del técnico junto a sus identificadores: `clienteNombre` y `tecnicoNombre`, que es `null` hasta que el Administrador inicia el armado.
 
+Para el taller hay dos consultas más:
+
+| Consulta | Quién | Qué devuelve | Petición |
+|----------|-------|--------------|----------|
+| `GET /api/taller/ordenes/{id}` | Técnico con `OperarTaller` o Administrador | El detalle de cualquier orden, igual al del cliente: piezas, pruebas, historial y nombres. Sin el permiso, `403`; si no existe, `404`. | 162 a 164 |
+| `GET /api/taller/tecnicos` | Solo el Administrador | Los usuarios activos con `OperarTaller`, por nombre, para elegir a quién asignar el armado. Un Estándar recibe `403`. | 165 y 166 |
+
 ```json
 "historial": [
   { "estadoAnterior": null, "estadoNuevo": "Cotizada", "fechaUtc": "2026-11-28T03:31:18.2269317Z" },
