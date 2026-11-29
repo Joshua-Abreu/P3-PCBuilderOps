@@ -211,6 +211,18 @@ El reporte del Core (`ReportesService`) agrupa `SolicitudesPermiso` por año, me
 - Guardar la duración en la propia entrada deja que la base agregue con `SUM`, `MIN` y `MAX` sin funciones de fecha propias de SQL Server, así la misma consulta corre en SQLite en las pruebas.
 - El historial es un dato del negocio, que el cliente consulta y que alimenta un reporte. La auditoría es el registro inmutable del Core de quién hizo qué. Por eso son dos tablas: una no reemplaza a la otra.
 
+### 2026-11-29 · Pruebas de Control de acceso y validador de sesión en el Core (RF-CA-01 a RF-CA-22, RD-12)
+- **Validador de sesión:** lo que `OnTokenValidated` comprobaba dentro de `Program.cs` (sesión existente, no revocada, no vencida y usuario activo) pasa a `ValidadorSesion` en el Core, con los mismos mensajes y el mismo orden. `Program.cs` solo lo llama.
+- **Registro y creación de usuarios simultáneos:** `AuthService.RegistrarAsync` y `UsuarioAdminService.CrearAsync` guardan con un solo `SaveChanges`, sin la transacción explícita que lo envolvía, y si el índice único del correo rechaza el guardado responden como un correo repetido.
+- **Correo con espacios alrededor:** `InputValidator.ValidarCorreo` revisa el formato sin los espacios de los extremos, que los servicios ya quitaban antes de guardar.
+- **Páginas extremas:** el listado de usuarios y la consulta de auditoría devuelven una página vacía cuando empieza después del último registro, sin calcular `(pagina - 1) * tamanoPagina` en un `int`.
+
+**Por qué:**
+- RD-12 pide probar cada componente sin levantar la API. Con la validación dentro de `Program.cs`, la revocación de sesiones (RF-CA-12, RF-CA-18, RF-CA-20) solo se podía comprobar a mano.
+- Un solo `SaveChanges` ya es atómico, y así el choque del índice único llega al servicio como en Gestión de permisos (Hallazgo 2 de la Asignación 3). Antes, tres registros del mismo correo a la vez respondían `201`, `500` y `500` contra SQL Server.
+- Los espacios: el registro rechazaba `" ana@correo.com "` con «El formato del correo no es válido.» aunque el servicio estaba escrito para recortarlo.
+- Las páginas: con `pagina=2147483647` la multiplicación se desbordaba a un número negativo y SQL Server respondía `500` (Hallazgo 3). SQLite acepta un `OFFSET` negativo, por eso las pruebas comprueban que la página llegue vacía.
+
 ## Pendientes
 
 - ~~**Fechas leídas de la base sin `Z` (RD-11).**~~ Resuelto en la Asignación 3 (Hallazgo 4): `ConvencionFechasUtc` marca como UTC toda fecha que leen `AppDbContext` y `PCBuilderOpsDbContext`.
