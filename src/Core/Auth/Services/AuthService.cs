@@ -204,23 +204,24 @@ public class AuthService : IAuthService
         usuario.IntentosFallidos = 0;
         usuario.BloqueadoHastaUtc = null;
 
+        var sesionId = Guid.NewGuid();
+        var emitido = _jwtService.GenerarToken(usuario.Id, usuario.Correo, usuario.Rol, sesionId);
+
+        // RF-CA-03, RF-CA-18
         var sesion = new SesionUsuario
         {
-            Id = Guid.NewGuid(),
+            Id = sesionId,
             UsuarioId = usuario.Id,
-            TokenJwt = string.Empty,
+            TokenJwt = emitido.Token,
             FechaCreacionUtc = DateTime.UtcNow,
-            ExpiracionUtc = DateTime.UtcNow.AddHours(1),
+            ExpiracionUtc = emitido.ExpiracionUtc,
             EstaRevocada = false
         };
-
-        var tokenJwt = _jwtService.GenerarToken(usuario.Id, usuario.Correo, usuario.Rol, sesion.Id);
-        sesion.TokenJwt = tokenJwt;
 
         _dbContext.SesionesUsuario.Add(sesion);
         await _dbContext.SaveChangesAsync(ct);
 
-        return new LoginResultado(tokenJwt, sesion.ExpiracionUtc, usuario.DebeCambiarPassword);
+        return new LoginResultado(emitido.Token, sesion.ExpiracionUtc, usuario.DebeCambiarPassword);
     }
 
     // RF-CA-19

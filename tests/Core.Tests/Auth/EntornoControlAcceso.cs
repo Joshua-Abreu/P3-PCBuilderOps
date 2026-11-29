@@ -30,10 +30,10 @@ public sealed class EntornoControlAcceso : IDisposable
 
     public void Dispose() => BaseDeDatos.Dispose();
 
-    public AuthService Auth(AppDbContext? contexto = null)
+    public AuthService Auth(AppDbContext? contexto = null, ConfiguracionJwt? jwt = null)
     {
         contexto ??= BaseDeDatos.NuevoContexto();
-        return new AuthService(contexto, new HashDePrueba(), new InputValidator(), new JwtService(Jwt), _configuracion, new EncoladorCorreos(contexto, TimeProvider.System));
+        return new AuthService(contexto, new HashDePrueba(), new InputValidator(), new JwtService(jwt ?? Jwt), _configuracion, new EncoladorCorreos(contexto, TimeProvider.System));
     }
 
     public PasswordService Passwords()

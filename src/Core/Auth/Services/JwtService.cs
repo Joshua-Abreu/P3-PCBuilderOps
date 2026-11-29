@@ -14,7 +14,7 @@ public class JwtService : IJwtService
         _configuracion = configuracion;
     }
 
-    public string GenerarToken(Guid usuarioId, string correo, RolUsuario rol, Guid sesionId)
+    public TokenEmitido GenerarToken(Guid usuarioId, string correo, RolUsuario rol, Guid sesionId)
     {
         var creds = new SigningCredentials(_configuracion.ClaveFirma, SecurityAlgorithms.HmacSha256);
 
@@ -33,7 +33,7 @@ public class JwtService : IJwtService
             expires: DateTime.UtcNow.AddMinutes(_configuracion.ExpiracionMinutos),
             signingCredentials: creds);
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new TokenEmitido(new JwtSecurityTokenHandler().WriteToken(token), token.ValidTo);
     }
 
     public ClaimsPrincipal? ValidarToken(string token)

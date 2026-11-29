@@ -61,13 +61,56 @@ public sealed class SesionTests : IDisposable
         Assert.False(resultado.DebeCambiarPassword);
     }
 
+    // CA-ACC-29 · RF-CA-03, RF-CA-18
+    [Theory]
+    [InlineData(30)]
+    [InlineData(60)]
+    [InlineData(120)]
+    public async Task IniciarSesion_LaSesionElTokenYLaRespuestaVencenEnElMismoInstante(int minutos)
+    {
+        // Preparar
+        await _entorno.RegistrarActivoAsync(Correo);
+        var configuracion = EntornoControlAcceso.Jwt with { ExpiracionMinutos = minutos };
+        var antes = DateTime.UtcNow;
+
+        // Actuar
+        var resultado = await _entorno.Auth(jwt: configuracion).LoginAsync(Correo, EntornoControlAcceso.Password);
+
+        // Verificar
+        var vencimientoDelToken = new JwtSecurityTokenHandler().ReadJwtToken(resultado.Token).ValidTo;
+        var sesion = _entorno.Sesion(EntornoControlAcceso.SesionDe(resultado.Token));
+        Assert.Equal(vencimientoDelToken, sesion.ExpiracionUtc);
+        Assert.Equal(vencimientoDelToken, resultado.ExpiracionUtc);
+        Assert.InRange(sesion.ExpiracionUtc, antes.AddMinutes(minutos).AddSeconds(-1), DateTime.UtcNow.AddMinutes(minutos));
+    }
+
+    // CA-ACC-29 · RF-CA-03, RF-CA-18
+    [Fact]
+    public async Task IniciarSesion_ConDosHoras_LaSesionSigueVigentePasadaLaPrimeraHora()
+    {
+        // Preparar
+        await _entorno.RegistrarActivoAsync(Correo);
+        var resultado = await _entorno.Auth(jwt: EntornoControlAcceso.Jwt with { ExpiracionMinutos = 120 }).LoginAsync(Correo, EntornoControlAcceso.Password);
+        var sesionId = EntornoControlAcceso.SesionDe(resultado.Token).ToString();
+        var reloj = new RelojFijo(DateTime.UtcNow.AddMinutes(90));
+
+        // Actuar
+        var aLaHoraYMedia = await new ValidadorSesion(_entorno.BaseDeDatos.NuevoContexto(), reloj).MotivoDeRechazoAsync(sesionId);
+        reloj.Fijar(resultado.ExpiracionUtc);
+        var alVencer = await new ValidadorSesion(_entorno.BaseDeDatos.NuevoContexto(), reloj).MotivoDeRechazoAsync(sesionId);
+
+        // Verificar
+        Assert.Null(aLaHoraYMedia);
+        Assert.Equal("Sesión expirada.", alVencer);
+    }
+
     // CA-ACC-10 · RF-CA-03
     [Fact]
     public void ValidarToken_FirmadoConOtraClave_SeRechaza()
     {
         // Preparar
         var otraConfiguracion = new ConfiguracionJwt("otra-clave-de-pruebas-con-mas-de-32-bytes-99", "Pruebas", "Pruebas", 60);
-        var token = new JwtService(otraConfiguracion).GenerarToken(Guid.NewGuid(), Correo, RolUsuario.Administrador, Guid.NewGuid());
+        var token = new JwtService(otraConfiguracion).GenerarToken(Guid.NewGuid(), Correo, RolUsuario.Administrador, Guid.NewGuid()).Token;
 
         // Actuar
         var principal = new JwtService(EntornoControlAcceso.Jwt).ValidarToken(token);
