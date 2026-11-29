@@ -136,12 +136,34 @@ export const enrutador = createBrowserRouter([
       },
       {
         element: <RutaProtegida requisito="taller" />,
-        children: [{ path: 'taller', lazy: proximamente('Taller', 6) }],
+        children: [
+          {
+            path: 'taller',
+            lazy: pagina(
+              () => import('./paginas/Taller'),
+              (m) => m.Taller,
+            ),
+          },
+          {
+            path: 'taller/:id',
+            lazy: pagina(
+              () => import('./paginas/OrdenTaller'),
+              (m) => m.OrdenTaller,
+            ),
+          },
+        ],
       },
       {
         element: <RutaProtegida requisito="administrador" />,
         children: [
           { path: 'admin', lazy: proximamente('Administración', 6) },
+          {
+            path: 'admin/asignar',
+            lazy: pagina(
+              () => import('./paginas/AsignarTecnicos'),
+              (m) => m.AsignarTecnicos,
+            ),
+          },
           {
             path: 'admin/catalogo',
             lazy: pagina(
