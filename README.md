@@ -13,7 +13,8 @@ Plataforma orientada a talleres técnicos y tiendas especializadas de hardware p
 * **Persistencia:** Entity Framework Core con base de datos relacional (SQL Server)
 * **Autenticación & Seguridad:** JWT (JSON Web Tokens) con BCrypt y hashing salado
 * **Arquitectura:** Diseño modular basado en componentes (C4 Nivel 3) con desacoplamiento estricto del Core
-* **Contenedores:** Docker y Docker Compose (API y SQL Server con volúmenes persistentes)
+* **Frontend:** React 19 con TypeScript, Vite y Tailwind CSS (`src/Web`), servido por nginx en el contenedor
+* **Contenedores:** Docker y Docker Compose (frontend, API y SQL Server con volúmenes persistentes)
 * **API externa:** ExchangeRate-API para convertir el costo de una orden a otra moneda
 
 ---
@@ -74,7 +75,7 @@ dotnet tool install --global dotnet-ef --version 10.0.12
 
 ## Contenedor
 
-El proyecto completo (API y SQL Server) se levanta con un solo comando. Desde un clon limpio:
+El proyecto completo (frontend, API y SQL Server) se levanta con un solo comando. Desde un clon limpio:
 
 ```bash
 git clone https://github.com/Joshua-Abreu/P3-PCBuilderOps.git
@@ -108,12 +109,21 @@ La API responde en **`http://localhost:5206`**. Por ejemplo, `POST http://localh
 
 | Servicio | Imagen | Puerto | Volumen |
 |----------|--------|--------|---------|
+| `web` | Construida con `src/Web/Dockerfile`: compila el frontend con Node 24 y lo sirve con `nginx:1.28-alpine` | `8080` en la máquina → `80` en el contenedor | Ninguno |
 | `api` | Construida con el `Dockerfile` (.NET 10, usuario sin privilegios) | `5206` en la máquina → `8080` en el contenedor | `documentos` → `/app/documentos` (archivos subidos) |
 | `db` | `mcr.microsoft.com/mssql/server:2022-latest` | Ninguno: solo la API lo alcanza, por el nombre `db` | `sqldata` → `/var/opt/mssql` (base de datos) |
 | `mailpit` | `axllent/mailpit:v1.27.11` (servidor de correo de pruebas) | `8025`: bandeja web en `http://localhost:8025` | Ninguno |
 | `despachador` | La misma imagen que `api` | Ninguno. No arranca con `up`: se ejecuta aparte (ver [Notificaciones](#notificaciones)) | Ninguno |
 
 > **Windows con Docker Desktop:** si `http://localhost:5206` se queda cargando sin responder (suele pasar tras recrear el contenedor varias veces), use `http://127.0.0.1:5206`. Es un fallo conocido del reenvío de puertos de WSL. Para corregirlo, cierre Docker Desktop, ejecute `wsl --shutdown` y vuelva a abrirlo.
+
+### Frontend web
+
+El frontend (`src/Web`, desde la rama `main`; las etiquetas de las entregas no lo traen) se abre en **`http://localhost:8080`**. nginx sirve la aplicación compilada y reenvía todo lo que empieza por `/api` al servicio `api`, así que el navegador y la API comparten dirección y no hace falta CORS. Las rutas de la aplicación (`/catalogo`, `/mis-ordenes/...`) cargan `index.html` y se pueden recargar o abrir directamente. Los archivos compilados llevan un hash en el nombre y se guardan en el navegador; `index.html` nunca, así que una versión nueva se ve al recargar.
+
+Se inicia sesión con el mismo Administrador del `.env`, o con una cuenta creada en «Crear cuenta». Por defecto, los enlaces de los correos de activación y recuperación apuntan a la API, como describe la [Guía de Verificación](#guía-de-verificación-de-criterios-de-aceptación). Para que abran las pantallas del frontend, quite el `#` de la línea `WEB_BASE_URL=http://localhost:8080` en `.env` y vuelva a ejecutar `docker compose up`.
+
+Mientras la API arranca (aplica las migraciones y crea el Administrador), el frontend ya responde y avisa que no puede conectarse con el servidor; basta esperar unos segundos y reintentar. Para trabajar en el frontend con recarga en vivo, ver [`src/Web/README.md`](src/Web/README.md).
 
 ### 3. Detener el proyecto
 
@@ -503,7 +513,7 @@ Las `SMTP_*` solo hacen falta para que los correos lleguen a una bandeja real, y
 | Variable | Obligatoria | Propósito |
 |----------|-------------|-----------|
 | `APP_BASE_URL` | No (`http://localhost:5206`) | Base de los enlaces absolutos de activación y recuperación que se envían por correo. |
-| `WEB_BASE_URL` | No | Dirección del frontend (`src/Web`), por ejemplo `http://localhost:5173`. Si se define, los enlaces de los correos abren sus pantallas (`/activar?token=...` y `/restablecer?token=...`); si no, apuntan a la API (`/api/auth/activar` y `/api/auth/restablecer-password`) como siempre. |
+| `WEB_BASE_URL` | No | Dirección del frontend (`src/Web`): `http://localhost:8080` con el contenedor o `http://localhost:5173` con `npm run dev`. Si se define, los enlaces de los correos abren sus pantallas (`/activar?token=...` y `/restablecer?token=...`); si no, apuntan a la API (`/api/auth/activar` y `/api/auth/restablecer-password`) como siempre. |
 
 ### Cadena de conexión a base de datos
 

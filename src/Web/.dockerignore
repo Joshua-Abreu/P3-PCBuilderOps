@@ -1,0 +1,12 @@
+# Se instalan y se compilan dentro de la imagen.
+node_modules
+dist
+
+# Secretos y configuración local: nunca entran a la imagen (RD-10).
+.env
+.env.*
+*.local
+
+Dockerfile
+.dockerignore
+*.md

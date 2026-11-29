@@ -34,6 +34,16 @@ services:
       - documentos:/app/documentos
     restart: unless-stopped
 
+  # Frontend: React compilado y servido por nginx en http://localhost:8080; reenvía /api al servicio api.
+  web:
+    build: ./src/Web
+    image: pcbuilderops-web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
   # Servidor de correo de pruebas: recibe todo y lo muestra en http://localhost:8025 sin enviarlo a internet.
   # Para simular un servidor caído: docker compose stop mailpit
   mailpit:

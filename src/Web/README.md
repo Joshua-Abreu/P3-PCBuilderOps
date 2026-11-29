@@ -22,6 +22,18 @@ Desde `src/Web`:
 
 Para que los enlaces de los correos de activación y recuperación abran las pantallas del frontend, la API necesita `WEB_BASE_URL=http://localhost:5173` en su configuración (`.env` o `launchSettings.json`).
 
+## En el contenedor
+
+`docker compose up --build`, desde la raíz del proyecto, también levanta el servicio `web` en `http://localhost:8080` (ver la sección «Frontend web» del [README principal](../../README.md#frontend-web)):
+
+| Archivo         | Qué hace                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Dockerfile`    | Instala las dependencias con `npm ci`, compila con `npm run build` (Node 24) y copia `dist/` a `nginx:1.28-alpine`.                                                                                                      |
+| `nginx.conf`    | Sirve la aplicación, carga `index.html` en las rutas de React Router, guarda los archivos de `/assets` sin vencimiento, reenvía `/api` al servicio `api` y acepta subidas de hasta 20 MB (la API decide el máximo real). |
+| `.dockerignore` | Deja fuera `node_modules`, `dist` y cualquier `.env`.                                                                                                                                                                    |
+
+En el contenedor, los enlaces de los correos abren el frontend con `WEB_BASE_URL=http://localhost:8080` en el `.env` de la raíz.
+
 ## Estructura
 
 | Carpeta           | Contenido                                                                                                   |
