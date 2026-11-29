@@ -17,7 +17,7 @@ export const campoPassword = z
   .regex(/\p{L}/u, 'La contraseña debe contener al menos una letra.')
   .regex(/\d/, 'La contraseña debe contener al menos un número.')
 
-const campoNombre = z
+export const campoNombre = z
   .string()
   .trim()
   .min(1, 'El nombre es obligatorio.')

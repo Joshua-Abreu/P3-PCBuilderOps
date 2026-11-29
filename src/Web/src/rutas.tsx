@@ -11,15 +11,6 @@ const pagina =
   <M,>(importar: () => Promise<M>, elegir: (modulo: M) => ComponentType) =>
   async () => ({ Component: elegir(await importar()) })
 
-const proximamente = (titulo: string, fase: number) =>
-  pagina(
-    () => import('./paginas/Proximamente'),
-    ({ Proximamente }) =>
-      function PantallaProximamente() {
-        return <Proximamente titulo={titulo} fase={fase} />
-      },
-  )
-
 export const enrutador = createBrowserRouter([
   {
     path: '/',
@@ -156,7 +147,27 @@ export const enrutador = createBrowserRouter([
       {
         element: <RutaProtegida requisito="administrador" />,
         children: [
-          { path: 'admin', lazy: proximamente('Administración', 6) },
+          {
+            path: 'admin',
+            lazy: pagina(
+              () => import('./paginas/PanelAdministracion'),
+              (m) => m.PanelAdministracion,
+            ),
+          },
+          {
+            path: 'admin/solicitudes',
+            lazy: pagina(
+              () => import('./paginas/SolicitudesPendientes'),
+              (m) => m.SolicitudesPendientes,
+            ),
+          },
+          {
+            path: 'admin/usuarios',
+            lazy: pagina(
+              () => import('./paginas/Usuarios'),
+              (m) => m.Usuarios,
+            ),
+          },
           {
             path: 'admin/asignar',
             lazy: pagina(
