@@ -56,7 +56,7 @@ src/Web/
 | Entorno | Cómo llega el frontend a la API |
 |---------|---------------------------------|
 | Desarrollo | `npm run dev` (Vite en `http://localhost:5173`). Vite reenvía `/api/*` a `http://localhost:5206`, así que el navegador ve un solo origen y no hace falta CORS. |
-| Docker | Un tercer servicio `web` en `docker-compose.yml`: nginx sirve la aplicación compilada y reenvía `/api/*` al servicio `api`. `docker compose up --build` sigue levantando todo con un solo comando. El puerto público se decide en la fase 7. |
+| Docker | Un tercer servicio `web` en `docker-compose.yml`: nginx sirve la aplicación compilada y reenvía `/api/*` al servicio `api`. `docker compose up --build` sigue levantando todo con un solo comando. Responde en `http://localhost:8080`; con `WEB_BASE_URL=http://localhost:8080` en `.env`, los enlaces de los correos abren sus pantallas. |
 
 **Sesión:** el token JWT de `POST /api/auth/login` se guarda en `localStorage` y viaja en la cabecera `Authorization: Bearer`. Al cerrar sesión se llama a `POST /api/auth/logout` (la API revoca la sesión) y se borra el token. Ante cualquier `401` se borra el token y se vuelve al inicio de sesión: así se respeta la revocación que la API ya aplica al cambiar la contraseña o desactivar un usuario. React escapa todo el texto que muestra y no se usa HTML crudo, lo que reduce el riesgo de que un script lea el token.
 
@@ -179,7 +179,7 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
   - [x] Parte 2: `/admin/solicitudes` (aprobar, o rechazar con un motivo obligatorio; el nombre del solicitante se pide con `GET /api/usuarios/{id}`), `/admin/usuarios` (lista paginada con filtros por rol y estado, crear, cambiar rol, activar o desactivar y restablecer la contraseña con confirmación; la cuenta propia no se cambia desde ahí) y `/admin` como panel con lo pendiente.
 - [x] Fase 6b: `/notificaciones` (con el contador de sin leer en el menú), `/reportes` y `/admin/auditoria`
 - [ ] Pendientes de la sección 13 corregidos o comprobados (1 y 4 listos; faltan 2 y 3, que prueba el usuario a mano)
-- [ ] Fase 7: Docker, README y verificación desde un clon limpio
+- [x] Fase 7: servicio `web` en `docker-compose.yml` (`src/Web/Dockerfile` y `nginx.conf`, puerto 8080), README y verificación desde un clon limpio: registro, correo de activación con enlace al frontend, activación, inicio de sesión y catálogo a través de nginx; recarga de rutas internas; subidas de 9,5 MB (aceptada) y 12 MB (mensaje de la API); y la API recreada con otra dirección interna sin reiniciar nginx.
 
 ## 13. Pendientes y detalles por revisar
 
