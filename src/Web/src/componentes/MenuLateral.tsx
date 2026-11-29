@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { describirRol } from '../sesion/acceso'
 import { useSesion } from '../sesion/contexto'
+import { useBandeja } from '../notificaciones/bandeja'
 import { Marca } from './Logo'
-import { enlacesVisibles } from './navegacion'
+import { enlacesVisibles, RUTA_NOTIFICACIONES } from './navegacion'
+
+const REFRESCO_BANDEJA_MS = 60_000
 
 const estiloEnlace = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium transition-colors ${
@@ -18,6 +21,8 @@ export function MenuLateral() {
   const { pathname } = useLocation()
   const [abiertoEn, setAbiertoEn] = useState<string | null>(null)
   const abierto = abiertoEn === pathname
+  const bandeja = useBandeja(false, REFRESCO_BANDEJA_MS)
+  const noLeidas = bandeja.data?.noLeidas ?? 0
 
   if (!usuario) return null
 
@@ -38,17 +43,29 @@ export function MenuLateral() {
           className="rounded-lg border border-borde-fuerte px-3 py-2 text-sm font-medium text-texto hover:bg-superficie-2 lg:hidden"
         >
           {abierto ? 'Cerrar menú' : 'Menú'}
+          {!abierto && noLeidas > 0 && (
+            <span className="ml-2 rounded-full bg-acento px-1.5 py-0.5 font-mono text-xs font-semibold text-sobre-acento">
+              {noLeidas}
+              <span className="sr-only"> notificaciones sin leer</span>
+            </span>
+          )}
         </button>
       </div>
 
       <div
         id="menu-principal"
-        className={`${abierto ? 'flex' : 'hidden'} flex-1 flex-col gap-6 px-3 pb-4 lg:flex`}
+        className={`${abierto ? 'flex' : 'hidden'} flex-1 flex-col gap-6 px-3 pb-4 lg:flex lg:overflow-y-auto`}
       >
         <nav aria-label="Principal" className="flex flex-col gap-1">
           {enlacesVisibles(usuario).map(({ ruta, texto, exacta }) => (
             <NavLink key={ruta} to={ruta} end={exacta} className={estiloEnlace}>
               {texto}
+              {ruta === RUTA_NOTIFICACIONES && noLeidas > 0 && (
+                <span className="ml-auto rounded-full bg-acento px-2 py-0.5 font-mono text-xs font-semibold text-sobre-acento">
+                  {noLeidas}
+                  <span className="sr-only"> sin leer</span>
+                </span>
+              )}
             </NavLink>
           ))}
           <NavLink to="/cuenta" className={estiloEnlace}>

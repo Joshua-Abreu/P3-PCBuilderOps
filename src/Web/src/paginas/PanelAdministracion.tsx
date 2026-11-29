@@ -77,6 +77,16 @@ export function PanelAdministracion() {
       titulo: 'Documentos',
       descripcion: 'Los documentos que subieron todos los usuarios.',
     },
+    {
+      ruta: '/reportes',
+      titulo: 'Reportes',
+      descripcion: 'Solicitudes por estado y mes, fabricantes y tiempo de ensamble por técnico.',
+    },
+    {
+      ruta: '/admin/auditoria',
+      titulo: 'Auditoría',
+      descripcion: 'Quién cambió qué y cuándo, con filtros por usuario, entidad y fechas.',
+    },
   ]
 
   return (

@@ -65,9 +65,11 @@ src/Web/
 | Rol en la interfaz | Cómo se reconoce | Menú |
 |--------------------|------------------|------|
 | Visitante | Sin sesión | Inicio, Catálogo y Armar mi PC (llevan al inicio de sesión), Iniciar sesión, Registrarse |
-| Cliente | Rol `Estandar` | Catálogo, Armar mi PC, Mis órdenes, Mis documentos, Mis solicitudes de permiso, Mi cuenta |
+| Cliente | Rol `Estandar` | Catálogo, Armar mi PC, Mis órdenes, Mis documentos, Mis solicitudes de permiso, Reportes, Notificaciones, Mi cuenta |
 | Técnico | Rol `Estandar` con el permiso `OperarTaller` aprobado | Lo del cliente, más Taller |
-| Administrador | Rol `Administrador` | Catálogo, Taller, Asignar técnicos, Solicitudes de permiso, Usuarios, Documentos, Mi cuenta |
+| Administrador | Rol `Administrador` | Catálogo, Taller, Asignar técnicos, Solicitudes de permiso, Usuarios, Auditoría, Documentos, Reportes, Notificaciones, Mi cuenta |
+
+«Notificaciones» muestra en el menú cuántos avisos sin leer hay (también en el botón «Menú» del móvil) y se actualiza cada minuto.
 
 El Administrador no cotiza (la API responde `403` a `POST /api/ordenes`), por eso no ve «Armar mi PC».
 
@@ -95,6 +97,9 @@ El Administrador no cotiza (la API responde `403` a `POST /api/ordenes`), por es
 | `/admin/asignar` | Administrador | Órdenes `Cotizada` y asignación de un técnico para iniciar el armado. | `GET /api/taller/ordenes`, `GET /api/taller/tecnicos` (**cambio B6**), `POST /api/ordenes/{id}/iniciar-armado` |
 | `/admin/solicitudes` | Administrador | Solicitudes pendientes: aprobar o rechazar con motivo. | `GET .../pendientes`, `POST .../{id}/aprobar`, `POST .../{id}/rechazar` |
 | `/admin/usuarios` | Administrador | Listado paginado, crear usuario, cambiar rol, activar o desactivar y forzar restablecimiento. | `GET`, `POST /api/usuarios`, `PUT .../rol`, `PATCH .../estado`, `POST .../forzar-restablecimiento` |
+| `/notificaciones` | Con sesión | Bandeja con todas o solo las sin leer, marcar una o todas como leídas y la preferencia de recibir también el correo (los correos de la cuenta llegan igual). | `GET /api/notificaciones`, `PATCH .../{id}/leida`, `GET` y `PUT .../preferencias` |
+| `/reportes` | Con sesión | Rango de fechas obligatorio (en la URL, con atajos «Este mes», «Últimos 30 días» y «Este año»): solicitudes por estado y mes, fabricantes por piezas y valor y, para técnicos y el Administrador, tiempo de ensamble por técnico. Cada rol ve lo que la API le devuelve: el Administrador todo, el Estándar lo suyo. Una fecha imposible en la URL vuelve a los últimos 30 días. | `GET /api/reportes/solicitudes`, `.../fabricantes`, `.../tiempo-ensamble` |
+| `/admin/auditoria` | Administrador | Historial paginado (20 por página) con filtros por usuario, entidad y fechas (las dos o ninguna). Cada registro muestra la acción, quién la hizo, el registro afectado y una tabla de antes y después con los valores traducidos; el nombre del autor filtra por él y una orden lleva a su detalle del taller. | `GET /api/auditoria`, `GET /api/usuarios` |
 
 ## 7. Flujo del armador de PC
 
@@ -133,7 +138,6 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 
 ## 9. Fuera de alcance por ahora
 
-- Pantallas de Notificaciones, Reportes y Auditoría. Sus endpoints ya existen (Piezas 4, 5 y 6, y el reporte de tiempo de ensamble): la bandeja y su preferencia de correo, los tres reportes y el historial de auditoría. Las pantallas quedan pendientes de decidir si entran antes de la fase 7.
 - Pagos, carrito con varias órdenes, valoraciones o cualquier funcionalidad que el backend no tenga.
 - Adjuntar documentos a una orden (RF-NEG-10, opcional en el backend).
 - Aplicación móvil.
@@ -148,6 +152,7 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 | 4 | Armador de PC y cotización. | B2 |
 | 5 | Mis órdenes con detalle, línea de estados, pruebas y conversión de moneda; Mis documentos; Mis solicitudes. | B7 |
 | 6 | Taller y pantallas del Administrador. | B5, B6, B7 |
+| 6b | Notificaciones, reportes y auditoría (añadida antes de la fase 7). | Piezas 4, 5 y 6 del Core |
 | 7 | Servicio `web` en Docker con nginx, README y verificación desde un clon limpio. | Fases 1 a 6 |
 
 ## 11. Riesgos
@@ -172,6 +177,7 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 - [x] Fase 6: taller y Administrador (con B5 y B6)
   - [x] Parte 1: `/taller`, `/taller/:id` (asignar en una orden cotizada, pasar a pruebas, registrar pruebas y entregar) y `/admin/asignar`. Los botones que se muestran dependen del estado, pero cada transición la decide la API; «Entregar» se bloquea mientras la prueba más reciente no esté aprobada.
   - [x] Parte 2: `/admin/solicitudes` (aprobar, o rechazar con un motivo obligatorio; el nombre del solicitante se pide con `GET /api/usuarios/{id}`), `/admin/usuarios` (lista paginada con filtros por rol y estado, crear, cambiar rol, activar o desactivar y restablecer la contraseña con confirmación; la cuenta propia no se cambia desde ahí) y `/admin` como panel con lo pendiente.
+- [x] Fase 6b: `/notificaciones` (con el contador de sin leer en el menú), `/reportes` y `/admin/auditoria`
 - [ ] Pendientes de la sección 13 corregidos o comprobados (1 y 4 listos; faltan 2 y 3, que prueba el usuario a mano)
 - [ ] Fase 7: Docker, README y verificación desde un clon limpio
 

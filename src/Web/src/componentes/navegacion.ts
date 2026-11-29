@@ -9,6 +9,8 @@ export interface Enlace {
   exacta?: boolean
 }
 
+export const RUTA_NOTIFICACIONES = '/notificaciones'
+
 const enlaces: Enlace[] = [
   { ruta: '/', texto: 'Inicio', exacta: true },
   { ruta: '/catalogo', texto: 'Catálogo' },
@@ -21,7 +23,10 @@ const enlaces: Enlace[] = [
   { ruta: '/admin/asignar', texto: 'Asignar técnicos', requisito: 'administrador' },
   { ruta: '/admin/solicitudes', texto: 'Solicitudes', requisito: 'administrador' },
   { ruta: '/admin/usuarios', texto: 'Usuarios', requisito: 'administrador' },
+  { ruta: '/admin/auditoria', texto: 'Auditoría', requisito: 'administrador' },
   { ruta: '/admin', texto: 'Administración', requisito: 'administrador', exacta: true },
+  { ruta: '/reportes', texto: 'Reportes', requisito: 'sesion' },
+  { ruta: RUTA_NOTIFICACIONES, texto: 'Notificaciones', requisito: 'sesion' },
 ]
 
 export const enlacesVisibles = (usuario: Usuario | null) =>
