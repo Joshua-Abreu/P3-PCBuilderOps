@@ -90,6 +90,20 @@ export const enrutador = createBrowserRouter([
               (m) => m.Documentos,
             ),
           },
+          {
+            path: 'notificaciones',
+            lazy: pagina(
+              () => import('./paginas/Notificaciones'),
+              (m) => m.Notificaciones,
+            ),
+          },
+          {
+            path: 'reportes',
+            lazy: pagina(
+              () => import('./paginas/Reportes'),
+              (m) => m.Reportes,
+            ),
+          },
         ],
       },
       {
@@ -180,6 +194,13 @@ export const enrutador = createBrowserRouter([
             lazy: pagina(
               () => import('./paginas/AdministrarCatalogo'),
               (m) => m.AdministrarCatalogo,
+            ),
+          },
+          {
+            path: 'admin/auditoria',
+            lazy: pagina(
+              () => import('./paginas/Auditoria'),
+              (m) => m.Auditoria,
             ),
           },
         ],
