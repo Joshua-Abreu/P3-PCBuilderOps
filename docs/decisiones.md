@@ -223,6 +223,13 @@ El reporte del Core (`ReportesService`) agrupa `SolicitudesPermiso` por año, me
 - Los espacios: el registro rechazaba `" ana@correo.com "` con «El formato del correo no es válido.» aunque el servicio estaba escrito para recortarlo.
 - Las páginas: con `pagina=2147483647` la multiplicación se desbordaba a un número negativo y SQL Server respondía `500` (Hallazgo 3). SQLite acepta un `OFFSET` negativo, por eso las pruebas comprueban que la página llegue vacía.
 
+### 2026-11-29 · La sesión vence con su token (RF-CA-03, RF-CA-18)
+- `JwtService.GenerarToken` devuelve `TokenEmitido`: el token y el vencimiento que firmó en él (`exp`). `AuthService.LoginAsync` guarda la sesión con ese mismo instante y lo devuelve en `expiracionUtc`.
+
+**Por qué:**
+- La sesión vencía siempre a la hora, fija en el código, y el token según `JWT_EXPIRACION_MINUTOS`. Como la API exige las dos, la sesión duraba lo que venciera primero: por encima de 60 minutos la variable no tenía efecto, y por debajo el inicio de sesión informaba un vencimiento falso.
+- Tomar el vencimiento del propio token deja un solo lugar que decide la duración y evita diferencias de fracciones de segundo entre los dos.
+
 ## Pendientes
 
 - ~~**Fechas leídas de la base sin `Z` (RD-11).**~~ Resuelto en la Asignación 3 (Hallazgo 4): `ConvencionFechasUtc` marca como UTC toda fecha que leen `AppDbContext` y `PCBuilderOpsDbContext`.

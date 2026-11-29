@@ -34,6 +34,7 @@ Formato: **Dado** · **Cuando** · **Entonces**.
 | CA-ACC-11 | RF-CA-03 | Un correo inexistente y uno existente con contraseña incorrecta · se inicia sesión · los dos rechazos tienen el mismo mensaje, «Credenciales incorrectas.» |
 | CA-ACC-12 | RF-CA-18 | Una sesión abierta · se cierra · queda revocada con su fecha; cerrar otra vez o con un token desconocido no falla. |
 | CA-ACC-13 | RF-CA-12, RF-CA-18, RF-CA-20, sección 9 de `AGENTS.md` | El validador de sesión de la API · recibe una sesión vigente, una revocada, una vencida, una de un usuario desactivado, una inexistente o un `jti` ausente · solo acepta la vigente. |
+| CA-ACC-29 | RF-CA-03, RF-CA-18 | `JWT_EXPIRACION_MINUTOS` en 30, 60 o 120 · se inicia sesión · el token, la sesión guardada y el `expiracionUtc` de la respuesta vencen en el mismo instante; con 120, la sesión sigue vigente pasada la primera hora y deja de servir al vencer. |
 | CA-ACC-14 | RF-CA-07 | Un usuario existente y uno inexistente · se consulta por identificador · el existente devuelve nombre, correo y rol; el inexistente, nada. |
 
 ## 3. Contraseñas
@@ -69,4 +70,5 @@ Comprobado contra SQL Server con `main` antes de corregir. Cada defecto se corri
 | CA-ACC-04 y CA-ACC-24 | Tres registros simultáneos del mismo correo respondían `201`, `500` y `500`: el índice único rechazaba el guardado, pero nadie atrapaba el choque. | Un solo `SaveChanges` (ya es atómico) y, si el índice lo rechaza, el mismo mensaje que un correo repetido. |
 | CA-ACC-01 | `" Ana@Prueba.com "` se rechazaba con «El formato del correo no es válido.», aunque el servicio estaba escrito para recortar los espacios. | `InputValidator.ValidarCorreo` revisa el formato sin los espacios de los extremos. |
 | CA-ACC-22 (y CA-AUD-14) | `GET /api/usuarios?pagina=2147483647` y `GET /api/auditoria?pagina=2147483647` respondían `500`: `(pagina - 1) * tamanoPagina` se desbordaba a un número negativo (Hallazgo 3). | Si la página empieza después del último registro, se devuelve vacía sin consultar. |
+| CA-ACC-29 | La sesión guardada vencía siempre a la hora, sin importar `JWT_EXPIRACION_MINUTOS`. Con 120, la API rechazaba el token a los 60 minutos; con 30, el inicio de sesión respondía un `expiracionUtc` de 60 minutos aunque el token vencía a los 30. Encontrado después de fusionar las demás pruebas. | `JwtService.GenerarToken` devuelve el vencimiento que firmó en el token (`TokenEmitido`) y la sesión se guarda con ese mismo instante. |
 | CA-ACC-13 | La validación de la sesión estaba dentro de `Program.cs` y no se podía probar sin la API (RD-12). | `ValidadorSesion` en el Core, con los mismos mensajes; `Program.cs` solo lo llama. |
