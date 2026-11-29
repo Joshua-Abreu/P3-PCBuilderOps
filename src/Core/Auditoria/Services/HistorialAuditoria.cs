@@ -52,12 +52,17 @@ public class HistorialAuditoria : IHistorialAuditoria
 
         var total = await registros.CountAsync(ct);
 
+        // Hallazgo 3 (Asignación 3)
+        var saltar = (long)(pagina - 1) * tamanoPagina;
+        if (saltar >= total)
+            return new PaginaAuditoria(total, pagina, tamanoPagina, []);
+
         var filas = await (
                 from r in registros
                 join u in _dbContext.Usuarios.AsNoTracking() on r.UsuarioId equals u.Id
                 orderby r.FechaUtc descending, r.Id
                 select new { Registro = r, UsuarioNombre = u.Nombre })
-            .Skip((pagina - 1) * tamanoPagina)
+            .Skip((int)saltar)
             .Take(tamanoPagina)
             .ToListAsync(ct);
 

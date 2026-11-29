@@ -117,6 +117,21 @@ public sealed class ConsultaAuditoriaTests : IDisposable
         Assert.Equal(new[] { AccionAuditoria.DocumentoEliminado, AccionAuditoria.RolCambiado }, segunda.Registros.Select(r => r.Accion));
     }
 
+    // CA-AUD-14 · RF-AUD-07, Hallazgo 3
+    [Theory]
+    [InlineData("4", "2")]
+    [InlineData("2147483647", "100")]
+    public async Task Paginacion_UnaPaginaDespuesDelUltimoRegistro_LlegaVaciaConElTotal(string pagina, string tamanoPagina)
+    {
+        // Actuar
+        var resultado = await ConsultarAsync(pagina: pagina, tamanoPagina: tamanoPagina);
+
+        // Verificar
+        Assert.Equal(5, resultado.Total);
+        Assert.Equal(int.Parse(pagina), resultado.Pagina);
+        Assert.Empty(resultado.Registros);
+    }
+
     // CA-AUD-16 · RF-AUD-07, RD-06
     [Fact]
     public async Task UnEstandar_NoConsultaElHistorial()

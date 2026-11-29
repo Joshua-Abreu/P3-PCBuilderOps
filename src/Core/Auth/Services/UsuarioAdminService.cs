@@ -50,9 +50,14 @@ public class UsuarioAdminService : IUsuarioAdminService
 
         var total = await query.CountAsync(ct);
 
+        // Hallazgo 3 (Asignación 3)
+        var saltar = (long)(pagina - 1) * tamanoPagina;
+        if (saltar >= total)
+            return new PaginacionUsuarios(total, pagina, tamanoPagina, []);
+
         var usuarios = await query
             .OrderBy(u => u.Correo)
-            .Skip((pagina - 1) * tamanoPagina)
+            .Skip((int)saltar)
             .Take(tamanoPagina)
             .Select(u => new UsuarioDetalle(u.Id, u.Nombre, u.Correo, u.Rol.ToString(), u.EstaActivo, u.FechaCreacionUtc, u.DebeCambiarPassword))
             .ToListAsync(ct);
