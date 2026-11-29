@@ -5,7 +5,7 @@
 | Tipo de trabajo | Extra, no calificado por ninguna rúbrica. Las entregas del curso tienen prioridad. |
 | Carpeta | `src/Web` (proyecto de Node, fuera de `P3-PCBuilderOps.slnx`) |
 | Ramas | Una por fase: `feature/web-...`; los cambios del backend que pida el frontend van en su propia rama `feature/...`. |
-| Estado | ⏳ Fases 1 a 5, diseño visual y administración del catálogo con fotos hechos; sigue la fase 6 |
+| Estado | ⏳ Fases 1 a 5, la primera parte de la 6 (taller y asignar técnicos), diseño visual y administración del catálogo con fotos hechos; sigue la segunda parte de la fase 6 (solicitudes y usuarios del Administrador) |
 | Diseño visual | `docs/diseno/README.md` (colores, letras y reglas, a partir de Google Stitch) |
 
 > *Un cliente arma su computadora en el navegador viendo en vivo si las piezas son compatibles, la cotiza y sigue su orden hasta la entrega; el técnico y el Administrador operan el taller desde la misma aplicación.*
@@ -89,7 +89,7 @@ El Administrador no cotiza (la API responde `403` a `POST /api/ordenes`), por es
 | `/documentos` | Cliente, Administrador | Subir, listar, descargar y eliminar documentos. El Administrador ve los de todos. | `GET`, `POST`, `DELETE /api/documentos`, `GET /api/documentos/{id}/descarga` |
 | `/solicitudes` | Cliente | Solicitar `OperarTaller` y ver el estado de las solicitudes propias, con el motivo si fue rechazada. | `POST /api/permisos/solicitudes`, `GET /api/permisos/solicitudes/mias` |
 | `/cuenta` | Con sesión | Datos propios, cambiar contraseña y cerrar sesión. | `GET /api/auth/yo`, `POST /api/auth/cambiar-password`, `POST /api/auth/logout` |
-| `/taller` | Técnico, Administrador | Órdenes del taller por estado. | `GET /api/taller/ordenes` |
+| `/taller` | Técnico, Administrador | Órdenes del taller con filtro por estado (con la cantidad de cada uno) y, para el técnico, «Solo las asignadas a mí». | `GET /api/taller/ordenes` |
 | `/taller/:id` | Técnico, Administrador | Detalle de la orden: pasar a pruebas, registrar una prueba de rendimiento y entregar. Los rechazos de la máquina de estados (`409`) se muestran con su mensaje. | `GET /api/taller/ordenes/{id}` (**cambio B5**), `POST .../pasar-a-pruebas`, `POST .../pruebas`, `POST .../entregar` |
 | `/admin/catalogo` | Administrador | Lista de todos los componentes, retirados incluidos, con búsqueda y categoría. Crear y editar con el formulario (la categoría no cambia al editar; potencia solo para fuentes y memoria solo para placas base), retirar y reactivar, y subir, cambiar o quitar la foto (JPG, PNG o WebP, hasta 2 MB). La validación del navegador avisa antes; la API decide. | `GET`, `POST /api/componentes`, `PUT .../{id}`, `PATCH .../estado`, `PUT`, `DELETE` y `GET .../imagen` |
 | `/admin/asignar` | Administrador | Órdenes `Cotizada` y asignación de un técnico para iniciar el armado. | `GET /api/taller/ordenes`, `GET /api/taller/tecnicos` (**cambio B6**), `POST /api/ordenes/{id}/iniciar-armado` |
@@ -170,6 +170,8 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 - [x] Fase 4: armador de PC (con B2)
 - [x] Fase 5: pantallas del cliente (con B7): `/mis-ordenes`, `/mis-ordenes/:id`, `/documentos` y `/solicitudes`
 - [ ] Fase 6: taller y Administrador (con B5 y B6)
+  - [x] Parte 1: `/taller`, `/taller/:id` (asignar en una orden cotizada, pasar a pruebas, registrar pruebas y entregar) y `/admin/asignar`. Los botones que se muestran dependen del estado, pero cada transición la decide la API; «Entregar» se bloquea mientras la prueba más reciente no esté aprobada.
+  - [ ] Parte 2: `/admin/solicitudes` y `/admin/usuarios`
 - [ ] Pendientes de la sección 13 corregidos o comprobados (1 y 4 listos; faltan 2 y 3, que prueba el usuario a mano)
 - [ ] Fase 7: Docker, README y verificación desde un clon limpio
 
