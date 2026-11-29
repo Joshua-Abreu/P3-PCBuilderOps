@@ -194,6 +194,16 @@ public class OrdenesService : IOrdenesService
         return await AResumenesAsync(ordenes, ct);
     }
 
+    // FN-03, FN-04, RF-GP-05
+    public async Task<OrdenDetalle> ObtenerParaTallerAsync(ActorTaller actor, Guid ordenId, CancellationToken ct = default)
+    {
+        await ExigirPermisoTallerAsync(actor, ct);
+
+        var orden = await ObtenerAsync(ordenId, ct);
+
+        return await ADetalleAsync(orden, ct);
+    }
+
     // RF-AUD-01, RF-NOT-03, CA-HIS-01 a CA-HIS-04
     private async Task TransicionarAsync(
         OrdenEnsamble orden,

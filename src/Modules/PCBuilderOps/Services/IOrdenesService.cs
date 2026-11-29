@@ -11,6 +11,7 @@ public interface IOrdenesService
     Task<IReadOnlyList<OrdenResumen>> ListarDelClienteAsync(Guid clienteId, CancellationToken ct = default);
     Task<OrdenDetalle> ObtenerDelClienteAsync(Guid clienteId, Guid ordenId, CancellationToken ct = default);
     Task<IReadOnlyList<OrdenResumen>> ListarParaTallerAsync(ActorTaller actor, CancellationToken ct = default);
+    Task<OrdenDetalle> ObtenerParaTallerAsync(ActorTaller actor, Guid ordenId, CancellationToken ct = default);
 }
 
 public record ActorTaller(Guid UsuarioId, bool EsAdministrador);

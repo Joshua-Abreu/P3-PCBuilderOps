@@ -23,6 +23,11 @@ public class TallerController : NegocioControllerBase
     public Task<IActionResult> Listar(CancellationToken ct) =>
         Ejecutar(async () => Ok(await _ordenes.ListarParaTallerAsync(ActorActual(), ct)));
 
+    // FN-03, FN-04, RF-GP-05
+    [HttpGet("{id:guid}")]
+    public Task<IActionResult> Obtener(Guid id, CancellationToken ct) =>
+        Ejecutar(async () => Ok(await _ordenes.ObtenerParaTallerAsync(ActorActual(), id, ct)));
+
     // FN-04
     [HttpPost("{id:guid}/pasar-a-pruebas")]
     public Task<IActionResult> PasarAPruebas(Guid id, CancellationToken ct) =>

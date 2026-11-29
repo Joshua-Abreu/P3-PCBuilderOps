@@ -9,7 +9,11 @@ public interface IGestionPermisosService
     Task<IReadOnlyList<SolicitudDetalle>> ListarDelSolicitanteAsync(Guid solicitanteId, CancellationToken ct = default);
     Task<SolicitudDetalle> AprobarAsync(Guid solicitudId, Guid aprobadorId, CancellationToken ct = default);
     Task<SolicitudDetalle> RechazarAsync(Guid solicitudId, Guid aprobadorId, string? motivo, CancellationToken ct = default);
+    Task<IReadOnlyList<TitularPermiso>> ListarTitularesAsync(TipoPermiso permiso, CancellationToken ct = default);
 }
+
+// RF-GP-05
+public record TitularPermiso(Guid UsuarioId, string Nombre, string Correo, DateTime FechaOtorgadoUtc);
 
 public record SolicitudDetalle(
     Guid Id,
