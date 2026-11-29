@@ -1,68 +1,154 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
+import { Cargando } from './componentes/Cargando'
 import { Plantilla } from './componentes/Plantilla'
-import { Activar } from './paginas/Activar'
-import { AdministrarCatalogo } from './paginas/AdministrarCatalogo'
-import { Armar } from './paginas/Armar'
-import { DetalleOrden } from './paginas/DetalleOrden'
-import { Documentos } from './paginas/Documentos'
-import { MisOrdenes } from './paginas/MisOrdenes'
-import { Solicitudes } from './paginas/Solicitudes'
-import { Catalogo } from './paginas/Catalogo'
-import { Cuenta } from './paginas/Cuenta'
 import { Inicio } from './paginas/Inicio'
-import { Login } from './paginas/Login'
 import { NoEncontrada } from './paginas/NoEncontrada'
 import { PaginaError } from './paginas/PaginaError'
-import { Proximamente } from './paginas/Proximamente'
-import { OlvidePassword, ReenviarActivacion } from './paginas/Recuperacion'
-import { Registro } from './paginas/Registro'
-import { Restablecer } from './paginas/Restablecer'
 import { RutaProtegida, SoloVisitantes } from './sesion/RutaProtegida'
+
+const pagina =
+  <M,>(importar: () => Promise<M>, elegir: (modulo: M) => ComponentType) =>
+  async () => ({ Component: elegir(await importar()) })
+
+const proximamente = (titulo: string, fase: number) =>
+  pagina(
+    () => import('./paginas/Proximamente'),
+    ({ Proximamente }) =>
+      function PantallaProximamente() {
+        return <Proximamente titulo={titulo} fase={fase} />
+      },
+  )
 
 export const enrutador = createBrowserRouter([
   {
     path: '/',
     element: <Plantilla />,
     errorElement: <PaginaError />,
+    hydrateFallbackElement: <Cargando />,
     children: [
       { index: true, element: <Inicio /> },
-      { path: 'activar', element: <Activar /> },
-      { path: 'restablecer', element: <Restablecer /> },
+      {
+        path: 'activar',
+        lazy: pagina(
+          () => import('./paginas/Activar'),
+          (m) => m.Activar,
+        ),
+      },
+      {
+        path: 'restablecer',
+        lazy: pagina(
+          () => import('./paginas/Restablecer'),
+          (m) => m.Restablecer,
+        ),
+      },
       {
         element: <SoloVisitantes />,
         children: [
-          { path: 'login', element: <Login /> },
-          { path: 'registro', element: <Registro /> },
-          { path: 'reenviar-activacion', element: <ReenviarActivacion /> },
-          { path: 'olvide-password', element: <OlvidePassword /> },
+          {
+            path: 'login',
+            lazy: pagina(
+              () => import('./paginas/Login'),
+              (m) => m.Login,
+            ),
+          },
+          {
+            path: 'registro',
+            lazy: pagina(
+              () => import('./paginas/Registro'),
+              (m) => m.Registro,
+            ),
+          },
+          {
+            path: 'reenviar-activacion',
+            lazy: pagina(
+              () => import('./paginas/Recuperacion'),
+              (m) => m.ReenviarActivacion,
+            ),
+          },
+          {
+            path: 'olvide-password',
+            lazy: pagina(
+              () => import('./paginas/Recuperacion'),
+              (m) => m.OlvidePassword,
+            ),
+          },
         ],
       },
       {
         element: <RutaProtegida />,
         children: [
-          { path: 'cuenta', element: <Cuenta /> },
-          { path: 'catalogo', element: <Catalogo /> },
-          { path: 'documentos', element: <Documentos /> },
+          {
+            path: 'cuenta',
+            lazy: pagina(
+              () => import('./paginas/Cuenta'),
+              (m) => m.Cuenta,
+            ),
+          },
+          {
+            path: 'catalogo',
+            lazy: pagina(
+              () => import('./paginas/Catalogo'),
+              (m) => m.Catalogo,
+            ),
+          },
+          {
+            path: 'documentos',
+            lazy: pagina(
+              () => import('./paginas/Documentos'),
+              (m) => m.Documentos,
+            ),
+          },
         ],
       },
       {
         element: <RutaProtegida requisito="cliente" />,
         children: [
-          { path: 'armar', element: <Armar /> },
-          { path: 'mis-ordenes', element: <MisOrdenes /> },
-          { path: 'mis-ordenes/:id', element: <DetalleOrden /> },
-          { path: 'solicitudes', element: <Solicitudes /> },
+          {
+            path: 'armar',
+            lazy: pagina(
+              () => import('./paginas/Armar'),
+              (m) => m.Armar,
+            ),
+          },
+          {
+            path: 'mis-ordenes',
+            lazy: pagina(
+              () => import('./paginas/MisOrdenes'),
+              (m) => m.MisOrdenes,
+            ),
+          },
+          {
+            path: 'mis-ordenes/:id',
+            lazy: pagina(
+              () => import('./paginas/DetalleOrden'),
+              (m) => m.DetalleOrden,
+            ),
+          },
+          {
+            path: 'solicitudes',
+            lazy: pagina(
+              () => import('./paginas/Solicitudes'),
+              (m) => m.Solicitudes,
+            ),
+          },
         ],
       },
       {
         element: <RutaProtegida requisito="taller" />,
-        children: [{ path: 'taller', element: <Proximamente titulo="Taller" fase={6} /> }],
+        children: [{ path: 'taller', lazy: proximamente('Taller', 6) }],
       },
       {
         element: <RutaProtegida requisito="administrador" />,
         children: [
-          { path: 'admin', element: <Proximamente titulo="Administración" fase={6} /> },
-          { path: 'admin/catalogo', element: <AdministrarCatalogo /> },
+          { path: 'admin', lazy: proximamente('Administración', 6) },
+          {
+            path: 'admin/catalogo',
+            lazy: pagina(
+              () => import('./paginas/AdministrarCatalogo'),
+              (m) => m.AdministrarCatalogo,
+            ),
+          },
         ],
       },
       { path: '*', element: <NoEncontrada /> },
