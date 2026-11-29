@@ -27,7 +27,7 @@ public class InputValidator : IInputValidator
         if (string.IsNullOrWhiteSpace(correo))
             throw new ValidacionException("El correo es obligatorio.");
 
-        if (!CorreoRegex.IsMatch(correo))
+        if (!CorreoRegex.IsMatch(correo.Trim()))
             throw new ValidacionException("El formato del correo no es válido.");
     }
 

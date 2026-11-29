@@ -645,7 +645,20 @@ Desde la raíz del repositorio, con el SDK de .NET 10 instalado:
 dotnet test P3-PCBuilderOps.slnx
 ```
 
-Ejecuta las tres suites (xUnit): `tests/Core.Tests` para Gestión de permisos, el Manejador de documentos, las Notificaciones, los Reportes y la Auditoría; `tests/PCBuilderOps.Tests` para el módulo de negocio y la API externa; y `tests/API.Tests` para la superficie HTTP de la auditoría. **No requiere variables de entorno, SQL Server, Docker, red ni levantar la API** (RD-12): las máquinas de estados se prueban en memoria, los servicios usan una base SQLite en memoria nueva por cada prueba, los documentos se guardan en una carpeta temporal y ExchangeRate-API se reemplaza por respuestas fijas. Las pruebas son independientes entre sí y del orden de ejecución.
+Ejecuta las tres suites (xUnit): `tests/Core.Tests` para Control de acceso, Gestión de permisos, el Manejador de documentos, las Notificaciones, los Reportes y la Auditoría; `tests/PCBuilderOps.Tests` para el módulo de negocio y la API externa; y `tests/API.Tests` para la autorización de los controladores de cuenta, usuarios, solicitudes y auditoría. **No requiere variables de entorno, SQL Server, Docker, red ni levantar la API** (RD-12): las máquinas de estados se prueban en memoria, los servicios usan una base SQLite en memoria nueva por cada prueba, los documentos se guardan en una carpeta temporal y ExchangeRate-API se reemplaza por respuestas fijas. Las pruebas son independientes entre sí y del orden de ejecución.
+
+### Control de acceso
+
+Cada prueba cita en un comentario el criterio de [`docs/criterios-control-acceso.md`](docs/criterios-control-acceso.md) que verifica. Usan los servicios reales sobre SQLite en memoria; solo el hash se reemplaza por uno rápido, salvo en la prueba de BCrypt.
+
+| Archivo | Qué verifica |
+|---------|--------------|
+| `tests/Core.Tests/Auth/RegistroActivacionTests.cs` | Registro con el correo normalizado, cuenta inactiva y correo de activación; hash con sal de BCrypt; correo repetido, también **dos registros simultáneos** (uno gana, el otro recibe el mismo `400`); la política de contraseña, correo y nombre con sus límites; activación de un solo uso, vencida o inexistente; y el reenvío neutro (CA-ACC-01 a 09). |
+| `tests/Core.Tests/Auth/SesionTests.cs` | El JWT del inicio de sesión y su sesión guardada (`jti`), un token firmado con otra clave, el mismo mensaje para correo inexistente y contraseña incorrecta, el cierre de sesión y **el validador de sesión de la API**: solo acepta una sesión vigente de un usuario activo (CA-ACC-10 a 14). |
+| `tests/Core.Tests/Auth/ContrasenasTests.cs` | Recuperación neutra, código absoluto de 2 horas, restablecer (la anterior deja de servir, el código se gasta, las sesiones se revocan), códigos vencidos o usados, política en el restablecimiento, restablecimiento forzado por el Administrador y cambio de la propia contraseña (CA-ACC-15 a 21). |
+| `tests/Core.Tests/Auth/AdministracionUsuariosTests.cs` | Listado paginado y filtrado, incluida la página `2147483647`; creación activada o no, repetida y simultánea; cambio de rol, con el último Administrador protegido; desactivar (revoca sesiones e impide entrar) y reactivar; y el Administrador inicial (CA-ACC-22 a 26 y 28). |
+| `tests/Core.Tests/Auth/BloqueoCuentaTests.cs` | El bloqueo tras cinco intentos fallidos (RF-CA-19). |
+| `tests/API.Tests/ControlAccesoControllersTests.cs` | Toda acción de `/api/usuarios` exige el rol Administrador; en `/api/auth` solo `yo`, `logout` y `cambiar-password` exigen sesión; resolver solicitudes exige Administrador (CA-ACC-27). |
 
 ### Auditoría
 

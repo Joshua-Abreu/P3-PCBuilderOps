@@ -42,6 +42,7 @@ builder.Services.AddDbContext<PCBuilderOpsDbContext>((servicios, options) =>
 builder.Services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddScoped<IInputValidator, InputValidator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IValidadorSesion, ValidadorSesion>();
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IUsuarioAdminService, UsuarioAdminService>();
 builder.Services.AddScoped<IAdministradorInicialService, AdministradorInicialService>();
@@ -98,48 +99,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             // RD-07
             OnForbidden = context =>
                 context.Response.WriteAsJsonAsync(new { mensaje = "No tienes permiso para esta operación." }),
+            // RF-CA-12, RF-CA-18, RF-CA-20
             OnTokenValidated = async context =>
             {
-                var dbContext = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-                var principal = context.Principal;
+                var validador = context.HttpContext.RequestServices.GetRequiredService<IValidadorSesion>();
+                var motivo = await validador.MotivoDeRechazoAsync(
+                    context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value,
+                    context.HttpContext.RequestAborted);
 
-                var jtiClaim = principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
-
-                if (string.IsNullOrEmpty(jtiClaim) || !Guid.TryParse(jtiClaim, out var sesionId))
-                {
-                    context.Fail("Token sin identificador de sesión válido.");
-                    return;
-                }
-
-                var sesion = await dbContext.SesionesUsuario
-                    .FirstOrDefaultAsync(s => s.Id == sesionId);
-
-                if (sesion is null)
-                {
-                    context.Fail("Sesión no encontrada.");
-                    return;
-                }
-
-                if (sesion.EstaRevocada)
-                {
-                    context.Fail("Sesión revocada.");
-                    return;
-                }
-
-                if (sesion.ExpiracionUtc <= DateTime.UtcNow)
-                {
-                    context.Fail("Sesión expirada.");
-                    return;
-                }
-
-                var usuario = await dbContext.Usuarios
-                    .FirstOrDefaultAsync(u => u.Id == sesion.UsuarioId);
-
-                if (usuario is null || !usuario.EstaActivo)
-                {
-                    context.Fail("Usuario inactivo o no encontrado.");
-                    return;
-                }
+                if (motivo is not null)
+                    context.Fail(motivo);
             }
         };
     });
