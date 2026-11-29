@@ -533,7 +533,7 @@ La configuración de tokens se lee únicamente de variables de entorno, en un so
 | `JWT_SECRET` | Sí | Clave de firma HMAC-SHA256 de los tokens. Mínimo 32 caracteres; use un valor aleatorio propio. |
 | `JWT_ISSUER` | No (`PCBuilderOps`) | Emisor esperado del token. |
 | `JWT_AUDIENCE` | No (`PCBuilderOps`) | Audiencia esperada del token. |
-| `JWT_EXPIRACION_MINUTOS` | No (`60`) | Duración del token en minutos. |
+| `JWT_EXPIRACION_MINUTOS` | No (`60`) | Duración de la sesión en minutos: el token y la sesión guardada vencen en el mismo instante, que el inicio de sesión devuelve en `expiracionUtc`. |
 
 Un valor adecuado para `JWT_SECRET` puede generarse en PowerShell con:
 
@@ -654,7 +654,7 @@ Cada prueba cita en un comentario el criterio de [`docs/criterios-control-acceso
 | Archivo | Qué verifica |
 |---------|--------------|
 | `tests/Core.Tests/Auth/RegistroActivacionTests.cs` | Registro con el correo normalizado, cuenta inactiva y correo de activación; hash con sal de BCrypt; correo repetido, también **dos registros simultáneos** (uno gana, el otro recibe el mismo `400`); la política de contraseña, correo y nombre con sus límites; activación de un solo uso, vencida o inexistente; y el reenvío neutro (CA-ACC-01 a 09). |
-| `tests/Core.Tests/Auth/SesionTests.cs` | El JWT del inicio de sesión y su sesión guardada (`jti`), un token firmado con otra clave, el mismo mensaje para correo inexistente y contraseña incorrecta, el cierre de sesión y **el validador de sesión de la API**: solo acepta una sesión vigente de un usuario activo (CA-ACC-10 a 14). |
+| `tests/Core.Tests/Auth/SesionTests.cs` | El JWT del inicio de sesión y su sesión guardada (`jti`), un token firmado con otra clave, el mismo mensaje para correo inexistente y contraseña incorrecta, el cierre de sesión y **el validador de sesión de la API**: solo acepta una sesión vigente de un usuario activo (CA-ACC-10 a 14 y 29). |
 | `tests/Core.Tests/Auth/ContrasenasTests.cs` | Recuperación neutra, código absoluto de 2 horas, restablecer (la anterior deja de servir, el código se gasta, las sesiones se revocan), códigos vencidos o usados, política en el restablecimiento, restablecimiento forzado por el Administrador y cambio de la propia contraseña (CA-ACC-15 a 21). |
 | `tests/Core.Tests/Auth/AdministracionUsuariosTests.cs` | Listado paginado y filtrado, incluida la página `2147483647`; creación activada o no, repetida y simultánea; cambio de rol, con el último Administrador protegido; desactivar (revoca sesiones e impide entrar) y reactivar; y el Administrador inicial (CA-ACC-22 a 26 y 28). |
 | `tests/Core.Tests/Auth/BloqueoCuentaTests.cs` | El bloqueo tras cinco intentos fallidos (RF-CA-19). |
