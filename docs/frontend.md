@@ -5,7 +5,7 @@
 | Tipo de trabajo | Extra, no calificado por ninguna rúbrica. Las entregas del curso tienen prioridad. |
 | Carpeta | `src/Web` (proyecto de Node, fuera de `P3-PCBuilderOps.slnx`) |
 | Ramas | Una por fase: `feature/web-...`; los cambios del backend que pida el frontend van en su propia rama `feature/...`. |
-| Estado | ⏳ Fases 1 a 5, la primera parte de la 6 (taller y asignar técnicos), diseño visual y administración del catálogo con fotos hechos; sigue la segunda parte de la fase 6 (solicitudes y usuarios del Administrador) |
+| Estado | ⏳ Fases 1 a 6, diseño visual y administración del catálogo con fotos hechos; falta decidir si las pantallas de notificaciones, reportes y auditoría van antes de la fase 7 (sección 9) |
 | Diseño visual | `docs/diseno/README.md` (colores, letras y reglas, a partir de Google Stitch) |
 
 > *Un cliente arma su computadora en el navegador viendo en vivo si las piezas son compatibles, la cotiza y sigue su orden hasta la entrega; el técnico y el Administrador operan el taller desde la misma aplicación.*
@@ -133,7 +133,7 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 
 ## 9. Fuera de alcance por ahora
 
-- Pantallas de Notificaciones, Reportes y Auditoría: se agregan cuando existan sus endpoints (Piezas 4, 5 y 6).
+- Pantallas de Notificaciones, Reportes y Auditoría. Sus endpoints ya existen (Piezas 4, 5 y 6, y el reporte de tiempo de ensamble): la bandeja y su preferencia de correo, los tres reportes y el historial de auditoría. Las pantallas quedan pendientes de decidir si entran antes de la fase 7.
 - Pagos, carrito con varias órdenes, valoraciones o cualquier funcionalidad que el backend no tenga.
 - Adjuntar documentos a una orden (RF-NEG-10, opcional en el backend).
 - Aplicación móvil.
@@ -169,9 +169,9 @@ Opcional, más adelante: descripción e imagen de cada componente para un catál
 - [x] Pantalla de administración del catálogo (`/admin/catalogo`) y fotos en las tarjetas
 - [x] Fase 4: armador de PC (con B2)
 - [x] Fase 5: pantallas del cliente (con B7): `/mis-ordenes`, `/mis-ordenes/:id`, `/documentos` y `/solicitudes`
-- [ ] Fase 6: taller y Administrador (con B5 y B6)
+- [x] Fase 6: taller y Administrador (con B5 y B6)
   - [x] Parte 1: `/taller`, `/taller/:id` (asignar en una orden cotizada, pasar a pruebas, registrar pruebas y entregar) y `/admin/asignar`. Los botones que se muestran dependen del estado, pero cada transición la decide la API; «Entregar» se bloquea mientras la prueba más reciente no esté aprobada.
-  - [ ] Parte 2: `/admin/solicitudes` y `/admin/usuarios`
+  - [x] Parte 2: `/admin/solicitudes` (aprobar, o rechazar con un motivo obligatorio; el nombre del solicitante se pide con `GET /api/usuarios/{id}`), `/admin/usuarios` (lista paginada con filtros por rol y estado, crear, cambiar rol, activar o desactivar y restablecer la contraseña con confirmación; la cuenta propia no se cambia desde ahí) y `/admin` como panel con lo pendiente.
 - [ ] Pendientes de la sección 13 corregidos o comprobados (1 y 4 listos; faltan 2 y 3, que prueba el usuario a mano)
 - [ ] Fase 7: Docker, README y verificación desde un clon limpio
 
