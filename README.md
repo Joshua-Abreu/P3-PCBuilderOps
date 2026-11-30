@@ -83,9 +83,8 @@ git clone https://github.com/Joshua-Abreu/P3-PCBuilderOps.git
 ```bash
 cd P3-PCBuilderOps
 ```
-```bash
-git checkout practica-5
-```
+
+El clon queda en la rama `main`, que tiene el proyecto completo. Las etiquetas de las entregas anteriores se describen en [Cómo ejecutar el proyecto sin contenedor](#cómo-ejecutar-el-proyecto-sin-contenedor).
 
 ### 1. Copiar el archivo de variables
 
@@ -578,10 +577,9 @@ La forma recomendada es la de [Contenedor](#contenedor). Estos pasos sirven para
 ```bash
 git clone https://github.com/Joshua-Abreu/P3-PCBuilderOps.git
 cd P3-PCBuilderOps
-git checkout practica-5
 ```
 
-Use la etiqueta de la entrega que se revisa (`practica-1`, `asignacion-2`, `practica-2`, `practica-3`, `practica-4`, `practica-5`). El módulo de negocio funcionando y su suite existen a partir de `practica-3`; el contenedor, los documentos y la API externa, a partir de `practica-4`; las notificaciones, la cola con reintentos, Mailpit y los reportes, a partir de `practica-5`.
+La rama `main` tiene el proyecto completo: las seis piezas del Core, el módulo de negocio con su historial y el frontend. Para revisar una entrega anterior, cámbiese a su etiqueta con `git checkout <etiqueta>` (`practica-1`, `asignacion-2`, `practica-2`, `practica-3`, `practica-4`, `practica-5`, `asignacion-3`, `asignacion-4`). El módulo de negocio funcionando y su suite existen a partir de `practica-3`; el contenedor, los documentos y la API externa, a partir de `practica-4`; las notificaciones, la cola con reintentos, Mailpit y los reportes, a partir de `practica-5`.
 
 ### 2. Restaurar dependencias
 
