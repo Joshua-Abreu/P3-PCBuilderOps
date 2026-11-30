@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 
 export function TarjetaFormulario({
   titulo,
@@ -41,33 +41,73 @@ export function TarjetaFormulario({
 export function Campo({
   etiqueta,
   error,
+  type,
   ...props
 }: ComponentProps<'input'> & { etiqueta: string; error?: string }) {
   const id = useId()
   const idError = `${id}-error`
+  const esContrasena = type === 'password'
+  const [contrasenaVisible, setContrasenaVisible] = useState(false)
 
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">
         {etiqueta}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? idError : undefined}
-        className={`mt-1.5 block h-11 w-full rounded-lg border bg-fondo px-3.5 text-[15px] text-texto outline-none placeholder:text-texto-tenue focus:ring-2 ${
-          error
-            ? 'border-error focus:ring-error/25'
-            : 'border-borde-fuerte focus:border-acento focus:ring-acento/25'
-        }`}
-        {...props}
-      />
+      <div className="relative mt-1.5">
+        <input
+          id={id}
+          type={esContrasena && contrasenaVisible ? 'text' : type}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? idError : undefined}
+          className={`block h-11 w-full rounded-lg border bg-fondo px-3.5 text-[15px] text-texto outline-none placeholder:text-texto-tenue focus:ring-2 ${
+            esContrasena ? 'pr-11' : ''
+          } ${
+            error
+              ? 'border-error focus:ring-error/25'
+              : 'border-borde-fuerte focus:border-acento focus:ring-acento/25'
+          }`}
+          {...props}
+        />
+        {esContrasena && (
+          <button
+            type="button"
+            onClick={() => setContrasenaVisible((visible) => !visible)}
+            aria-label={contrasenaVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={contrasenaVisible}
+            aria-controls={id}
+            title={contrasenaVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-texto-tenue transition-colors hover:text-texto focus-visible:text-acento focus-visible:outline-none"
+          >
+            <IconoOjo tachado={contrasenaVisible} />
+          </button>
+        )}
+      </div>
       {error && (
         <p id={idError} className="mt-1.5 text-sm text-error">
           {error}
         </p>
       )}
     </div>
+  )
+}
+
+function IconoOjo({ tachado }: { tachado: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-5"
+    >
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {tachado && <path d="M3 3l18 18" />}
+    </svg>
   )
 }
 
