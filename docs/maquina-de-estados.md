@@ -44,6 +44,40 @@ Intentar cualquiera de estas transiciones se rechaza con `409 Conflict` y el est
 
 Una prueba reprobada no cambia el estado: la orden sigue en `EnPruebas`, el técnico corrige y registra otra prueba. La entrega depende de la prueba más reciente; las anteriores se conservan como historial.
 
+## Historial de estados
+
+Cada transición permitida agrega una entrada al historial de la orden con el estado anterior, el nuevo, quién la hizo y cuándo. Cotizar abre el historial con una primera entrada sin estado anterior. Una transición rechazada no deja entrada.
+
+| Transición | Entrada en el historial |
+|------------|-------------------------|
+| Cotizar | `null` → `Cotizada` |
+| Iniciar el armado | `Cotizada` → `EnArmado` |
+| Pasar a pruebas | `EnArmado` → `EnPruebas` |
+| Entregar | `EnPruebas` → `Entregada` |
+
+La base guarda además cuánto tiempo estuvo la orden en el estado anterior; con ese dato se calcula el reporte de tiempo de ensamble. El índice único `UX_TransicionesOrden_UnaPorEstado` impide dos entradas de la misma orden hacia el mismo estado. El cliente ve el historial en el detalle de su orden y el taller en `GET /api/taller/ordenes/{id}` (ver [Historial de la orden](../README.md#historial-de-la-orden) en el README).
+
+## Auditoría de las transiciones
+
+Cada transición permitida, salvo cotizar, deja un registro en la auditoría del Core (RF-AUD-01) con `entidad` = `OrdenEnsamble`:
+
+| Transición | Acción | Quién queda registrado | Valor anterior → valor nuevo |
+|------------|--------|------------------------|------------------------------|
+| `Cotizada` → `EnArmado` | `ArmadoIniciado` | El Administrador | `{"estado":"Cotizada","tecnicoAsignadoId":null}` → `{"estado":"EnArmado","tecnicoAsignadoId":...}` |
+| `EnArmado` → `EnPruebas` | `OrdenEnPruebas` | El técnico o el Administrador | `{"estado":"EnArmado"}` → `{"estado":"EnPruebas"}` |
+| `EnPruebas` → `Entregada` | `OrdenEntregada` | El técnico o el Administrador | `{"estado":"EnPruebas"}` → `{"estado":"Entregada"}` |
+
+El estado, su entrada en el historial, su registro de auditoría y, al pasar a `EnPruebas` o `Entregada`, la notificación y el correo del cliente se guardan en una sola operación: si cualquiera falla, no se guarda nada. La orden vive en el contexto de datos del módulo y la auditoría en el del Core; `IOperacionCompartida` los guarda en la misma transacción sin que el Core conozca el módulo (RD-03). Lo comprueban `PasarAPruebas_GuardaEstadoHistorialAuditoriaYAvisoJuntos` y `TransicionesRechazadas_NoDejanHistorialAuditoriaNiAviso`.
+
+## Dos transiciones a la vez
+
+`OrdenEnsamble` lleva un token de concurrencia (`Version`) que cambia en cada transición (Hallazgo 1 de la Asignación 3). Si dos peticiones leen la misma orden y la mueven a la vez, por ejemplo dos técnicos que pulsan «Pasar a pruebas», la base acepta la primera y rechaza la segunda:
+
+- La segunda recibe `409 Conflict` con el mismo mensaje que una transición prohibida, calculado con el estado ya guardado: «La orden está EnPruebas y no puede pasar a EnPruebas.».
+- De la segunda no se guarda historial, auditoría ni notificación: el cliente recibe un solo aviso.
+
+Lo comprueba `PasarAPruebasDosVecesALaVez_LaSegundaSeRechazaYElClienteRecibeUnSoloAviso`.
+
 ## Implementación
 
 `MaquinaEstadosOrdenEnsamble`, en `src/Modules/PCBuilderOps/Domain/`, declara los estados permitidos en una sola tabla y es el único punto que resuelve las transiciones (RD-04). Es independiente de la máquina de Gestión de permisos (RF-NEG-09).
